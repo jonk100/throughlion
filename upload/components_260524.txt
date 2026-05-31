@@ -1,0 +1,2363 @@
+--- File: navigation/NavLink.astro ---
+---
+/**
+ * @component NavLink
+ * @layer molecules
+ *
+ * A single navigation link. Handles active state detection
+ * based on current pathname. Restrained hover — no boxes,
+ * no backgrounds. Typography-first per design spec.
+ *
+ * @prop {string} href - Link destination
+ * @prop {string} label - Display text
+ * @prop {boolean} [exact=false] - Match exact path only
+ */
+
+export interface Props {
+  href: string;
+  label: string;
+  exact?: boolean;
+  class?: string;
+}
+
+const {
+  href,
+  label,
+  exact = false,
+  class: className,
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+const isActive = exact
+  ? pathname === href
+  : pathname.startsWith(href) && href !== '/';
+const isHome = href === '/' && pathname === '/';
+const active = isActive || isHome;
+---
+
+<a
+  class={`nav-link ${active ? 'nav-link--active' : ''} ${className ?? ''}`}
+  href={href}
+  aria-current={active ? 'page' : undefined}
+>
+  {label}
+</a>
+
+<style>
+  .nav-link {
+    font-family: var(--font-body);
+    font-size: var(--text-size-small);
+    font-weight: 400;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--nav-text);
+    text-decoration: none;
+    padding-block: var(--primitive-space-1);
+    position: relative;
+    transition: color var(--motion-hover);
+  }
+
+  /* Underline grow on hover / active */
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background-color: var(--accent-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--motion-ui);
+  }
+
+  .nav-link:hover {
+    color: var(--nav-text-hover);
+  }
+
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+
+  .nav-link--active {
+    color: var(--nav-text-active);
+  }
+
+  .nav-link--active::after {
+    transform: scaleX(1);
+  }
+</style>
+
+--- File: navigation/SiteNav.astro ---
+---
+/**
+ * @component SiteNav
+ * @layer organisms
+ *
+ * Primary site navigation. Transparent on load,
+ * transitions to filled background on scroll.
+ * Collapses to a menu toggle on mobile.
+ *
+ * Composes: LionMark (atom), NavLink (molecule).
+ *
+ * Navigation is secondary to content per the design spec.
+ * Restrained, typography-first. No boxes, no heavy UI.
+ */
+
+import LionMark from '../atoms/LionMark.astro';
+import NavLink from './NavLink.astro';
+
+/** @type Navigation link definition */
+interface NavItem {
+  href: string;
+  label: string;
+  exact?: boolean;
+}
+
+const navItems: NavItem[] = [
+  { href: '/explore',   label: 'Explore' },
+  { href: '/timelines', label: 'Timelines' },
+  { href: '/themes',    label: 'Themes' },
+  { href: '/about',     label: 'About' },
+];
+---
+
+<header class="site-nav" id="site-nav">
+  <nav class="site-nav__inner container" aria-label="Main navigation">
+    <!-- Logo -->
+    <a class="site-nav__logo" href="/" aria-label="Throughlion — home">
+      <LionMark variant="wordmark" size={24} />
+    </a>
+
+    <!-- Primary links -->
+    <ul class="site-nav__links" role="list">
+      {navItems.map(item => (
+        <li>
+          <NavLink href={item.href} label={item.label} exact={item.exact} />
+        </li>
+      ))}
+    </ul>
+
+    <!-- Mobile menu toggle -->
+    <button
+      class="site-nav__toggle"
+      id="nav-toggle"
+      aria-controls="nav-mobile-menu"
+      aria-expanded="false"
+      aria-label="Open navigation menu"
+    >
+      <span class="site-nav__toggle-bar"></span>
+      <span class="site-nav__toggle-bar"></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="site-nav__mobile" id="nav-mobile-menu" aria-hidden="true">
+    <ul class="site-nav__mobile-links" role="list">
+      {navItems.map(item => (
+        <li>
+          <NavLink href={item.href} label={item.label} class="site-nav__mobile-link" />
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<script>
+  /**
+   * Nav scroll behavior.
+   * Adds .is-scrolled class when page has scrolled past threshold.
+   */
+  const nav = document.getElementById('site-nav');
+  const THRESHOLD = 80;
+
+  function updateNavState() {
+    if (!nav) return;
+    const scrolled = window.scrollY > THRESHOLD;
+    nav.classList.toggle('is-scrolled', scrolled);
+  }
+
+  window.addEventListener('scroll', updateNavState, { passive: true });
+  updateNavState();
+
+  /**
+   * Mobile menu toggle.
+   */
+  const toggle = document.getElementById('nav-toggle');
+  const mobileMenu = document.getElementById('nav-mobile-menu');
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!isOpen));
+    mobileMenu?.setAttribute('aria-hidden', String(isOpen));
+    nav?.classList.toggle('is-menu-open', !isOpen);
+  });
+</script>
+
+<style>
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--primitive-z-nav);
+    background: var(--nav-bg);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color var(--motion-ui),
+      border-color var(--motion-ui);
+  }
+
+  .site-nav.is-scrolled {
+    background: var(--nav-bg-scrolled);
+    border-bottom-color: var(--nav-border);
+    backdrop-filter: blur(12px) saturate(0.9);
+    -webkit-backdrop-filter: blur(12px) saturate(0.9);
+  }
+
+  .site-nav__inner {
+    display: flex;
+    align-items: center;
+    height: var(--nav-height);
+    gap: var(--primitive-space-8);
+  }
+
+  /* Logo */
+  .site-nav__logo {
+    text-decoration: none;
+    flex-shrink: 0;
+    margin-right: auto;
+  }
+
+  /* Desktop links */
+  .site-nav__links {
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-space-8);
+  }
+
+  /* Mobile toggle — hidden on desktop */
+  .site-nav__toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--primitive-space-2);
+    margin-left: auto;
+  }
+
+  .site-nav__toggle-bar {
+    display: block;
+    width: 20px;
+    height: 1px;
+    background-color: var(--text-secondary);
+    transition: transform var(--motion-ui), opacity var(--motion-ui);
+  }
+
+  /* Mobile menu */
+  .site-nav__mobile {
+    display: none;
+    padding: var(--primitive-space-4) var(--layout-gutter) var(--primitive-space-8);
+    background: var(--surface-recessed);
+    border-top: 1px solid var(--nav-border);
+  }
+
+  .site-nav__mobile[aria-hidden="false"] {
+    display: block;
+  }
+
+  .site-nav__mobile-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-6);
+  }
+
+  .site-nav__mobile-link {
+    font-size: var(--text-size-body) !important;
+    letter-spacing: var(--tracking-label);
+  }
+
+  /* Animated bars when open */
+  .is-menu-open .site-nav__toggle-bar:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+  .is-menu-open .site-nav__toggle-bar:nth-child(2) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  /* Mobile breakpoint */
+  @media (max-width: 768px) {
+    .site-nav__links {
+      display: none;
+    }
+    .site-nav__toggle {
+      display: flex;
+    }
+  }
+</style>
+
+--- File: articles/MetaRow.astro ---
+---
+/**
+ * @component MetaRow
+ * @layer molecules
+ *
+ * Metadata display row for articles and events.
+ * Composes small text atoms with separator glyphs.
+ *
+ * Accepts an array of meta items, renders them
+ * separated by a subtle dot or pipe character.
+ *
+ * @prop {MetaItem[]} items - Array of metadata items to display
+ * @prop {'dot' | 'slash' | 'pipe'} [separator='dot']
+ */
+
+export interface MetaItem {
+  /** Display text */
+  label: string;
+  /** Optional icon character or symbol */
+  icon?: string;
+}
+
+export interface Props {
+  items: MetaItem[];
+  separator?: 'dot' | 'slash' | 'pipe';
+  class?: string;
+}
+
+const {
+  items,
+  separator = 'dot',
+  class: className,
+} = Astro.props;
+
+const separatorGlyph = {
+  dot: '·',
+  slash: '/',
+  pipe: '|',
+}[separator];
+---
+
+<div class={`meta-row ${className ?? ''}`} aria-label="Article metadata">
+  {items.map((item, i) => (
+    <>
+      {i > 0 && (
+        <span class="meta-row__sep" aria-hidden="true">{separatorGlyph}</span>
+      )}
+      <span class="meta-row__item">
+        {item.icon && <span class="meta-row__icon" aria-hidden="true">{item.icon}</span>}
+        {item.label}
+      </span>
+    </>
+  ))}
+</div>
+
+<style>
+  .meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--primitive-space-2);
+    font-family: var(--font-body);
+    font-size: var(--meta-size);
+    color: var(--meta-color);
+    line-height: 1;
+  }
+
+  .meta-row__sep {
+    color: var(--meta-sep-color);
+    opacity: 0.5;
+  }
+
+  .meta-row__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--primitive-space-1);
+  }
+
+  .meta-row__icon {
+    opacity: 0.6;
+    font-size: 0.85em;
+  }
+</style>
+
+--- File: articles/ArticleCard.astro ---
+---
+/**
+ * @component ArticleCard
+ * @layer molecules
+ *
+ * Core content card for articles, essays, and historical entries.
+ * Composes: Tag (atom), MetaRow (molecule).
+ *
+ * Restrained hover — no lift/shadow theater, only typography
+ * and border treatment. UI is secondary to content.
+ *
+ * @prop {string} title - Article heading
+ * @prop {string} href - Link to article
+ * @prop {string} [excerpt] - Short summary (≤ 2 sentences)
+ * @prop {string} [era] - Historical era label
+ * @prop {string[]} [themes] - Theme tags
+ * @prop {string} [date] - Publication or event date string
+ * @prop {string} [readTime] - Estimated read time
+ * @prop {string} [imageUrl] - Optional cover image URL
+ * @prop {string} [imageAlt] - Cover image alt text
+ * @prop {'default' | 'featured' | 'subtle'} [variant='default']
+ */
+
+import Tag from '../atoms/Tag.astro';
+import MetaRow from './MetaRow.astro';
+import type { MetaItem } from './MetaRow.astro';
+
+export interface Props {
+  title: string;
+  href: string;
+  excerpt?: string;
+  era?: string;
+  themes?: string[];
+  date?: string;
+  readTime?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  variant?: 'default' | 'featured' | 'subtle';
+  class?: string;
+}
+
+const {
+  title,
+  href,
+  excerpt,
+  era,
+  themes = [],
+  date,
+  readTime,
+  imageUrl,
+  imageAlt = '',
+  variant = 'default',
+  class: className,
+} = Astro.props;
+
+const metaItems: MetaItem[] = [
+  ...(date ? [{ label: date }] : []),
+  ...(readTime ? [{ label: readTime }] : []),
+].filter(Boolean);
+---
+
+<article
+  class={`article-card article-card--${variant} ${className ?? ''}`}
+  data-variant={`card-${variant}`}
+>
+  {imageUrl && (
+    <a href={href} class="article-card__image-wrap" tabindex="-1" aria-hidden="true">
+      <div class="article-card__image-frame">
+        <img
+          class="article-card__image"
+          src={imageUrl}
+          alt={imageAlt}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </a>
+  )}
+
+  <div class="article-card__body">
+    {(era || themes.length > 0) && (
+      <div class="article-card__tags">
+        {era && <Tag label={era} variant="era" size="sm" />}
+        {themes.slice(0, 2).map(theme => (
+          <Tag label={theme} variant="theme" size="sm" />
+        ))}
+      </div>
+    )}
+
+    <h3 class="article-card__title">
+      <a class="article-card__title-link" href={href}>
+        {title}
+      </a>
+    </h3>
+
+    {excerpt && (
+      <p class="article-card__excerpt">{excerpt}</p>
+    )}
+
+    {metaItems.length > 0 && (
+      <MetaRow items={metaItems} class="article-card__meta" />
+    )}
+  </div>
+</article>
+
+<style>
+  .article-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    transition:
+      background-color var(--motion-ui),
+      border-color var(--motion-ui);
+  }
+
+  .article-card:hover {
+    background-color: var(--card-bg-hover);
+    border-color: var(--card-border-hover);
+  }
+
+  /* Image */
+  .article-card__image-wrap {
+    display: block;
+    overflow: hidden;
+  }
+
+  .article-card__image-frame {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .article-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--motion-reveal);
+    filter: grayscale(20%) contrast(1.05);
+  }
+
+  .article-card:hover .article-card__image {
+    transform: scale(1.03);
+  }
+
+  /* Body */
+  .article-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-3);
+    padding: var(--primitive-space-6);
+    flex: 1;
+  }
+
+  /* Tags row */
+  .article-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--primitive-space-2);
+  }
+
+  /* Title */
+  .article-card__title {
+    font-family: var(--font-display);
+    font-size: var(--text-size-h4);
+    font-weight: 400;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--card-title-color);
+    margin: 0;
+  }
+
+  .article-card__title-link {
+    text-decoration: none;
+    color: inherit;
+    transition: color var(--motion-hover);
+  }
+
+  .article-card__title-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .article-card {
+    position: relative;
+  }
+
+  .article-card:hover .article-card__title-link {
+    color: var(--text-accent);
+  }
+
+  /* Excerpt */
+  .article-card__excerpt {
+    font-size: var(--text-size-small);
+    color: var(--card-excerpt-color);
+    line-height: var(--leading-body);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  /* Meta row */
+  .article-card__meta {
+    margin-top: auto;
+    padding-top: var(--primitive-space-2);
+  }
+
+  /* Featured variant — larger, prominent */
+  .article-card--featured .article-card__title {
+    font-size: var(--text-size-h3);
+  }
+
+  .article-card--featured .article-card__image-frame {
+    aspect-ratio: 3 / 2;
+  }
+
+  .article-card--featured .article-card__excerpt {
+    -webkit-line-clamp: 4;
+  }
+</style>
+
+--- File: time/TimelineItem.astro ---
+---
+/**
+ * @component TimelineItem
+ * @layer molecules
+ *
+ * A single entry on the chronological timeline rail.
+ * Composes: TimelineDot (atom).
+ *
+ * Can represent an event, era boundary, or era marker.
+ *
+ * @prop {string} year - Year or date string
+ * @prop {string} title - Event/era title
+ * @prop {string} [description] - Short context
+ * @prop {string} [era] - Era this belongs to
+ * @prop {'event' | 'era' | 'milestone'} [type='event']
+ * @prop {boolean} [active=false] - Currently selected item
+ * @prop {string} [href] - Optional link
+ */
+
+import TimelineDot from '../atoms/TimelineDot.astro';
+
+export interface Props {
+  year: string;
+  title: string;
+  description?: string;
+  era?: string;
+  type?: 'event' | 'era' | 'milestone';
+  active?: boolean;
+  href?: string;
+  class?: string;
+}
+
+const {
+  year,
+  title,
+  description,
+  era,
+  type = 'event',
+  active = false,
+  href,
+  class: className,
+} = Astro.props;
+---
+
+<div class={`timeline-item timeline-item--${type} ${active ? 'timeline-item--active' : ''} ${className ?? ''}`}>
+  <!-- Year label in left column -->
+  <div class="timeline-item__year" aria-label={`Year: ${year}`}>
+    <span class="timeline-item__year-text">{year}</span>
+  </div>
+
+  <!-- Rail with dot -->
+  <div class="timeline-item__rail" aria-hidden="true">
+    <TimelineDot
+      active={active}
+      size={type === 'era' ? 'lg' : type === 'milestone' ? 'md' : 'sm'}
+    />
+    <div class="timeline-item__connector"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="timeline-item__content">
+    {era && (
+      <span class="timeline-item__era">{era}</span>
+    )}
+    {href ? (
+      <a class="timeline-item__title-link" href={href}>
+        <h4 class="timeline-item__title">{title}</h4>
+      </a>
+    ) : (
+      <h4 class="timeline-item__title">{title}</h4>
+    )}
+    {description && (
+      <p class="timeline-item__description">{description}</p>
+    )}
+  </div>
+</div>
+
+<style>
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 5rem 1.5rem 1fr;
+    gap: 0 var(--primitive-space-4);
+    min-height: 4rem;
+  }
+
+  /* Year column */
+  .timeline-item__year {
+    display: flex;
+    align-items: flex-start;
+    padding-top: 2px;
+    justify-content: flex-end;
+  }
+
+  .timeline-item__year-text {
+    font-family: var(--font-body);
+    font-size: var(--text-size-meta);
+    color: var(--timeline-label-color);
+    letter-spacing: var(--tracking-wide);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .timeline-item--active .timeline-item__year-text {
+    color: var(--timeline-era-color);
+  }
+
+  /* Rail column */
+  .timeline-item__rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 3px;
+  }
+
+  .timeline-item__connector {
+    flex: 1;
+    width: 1px;
+    background-color: var(--timeline-rail-color);
+    margin-top: var(--primitive-space-2);
+    min-height: var(--primitive-space-6);
+  }
+
+  /* Hide connector on last child */
+  .timeline-item:last-child .timeline-item__connector {
+    display: none;
+  }
+
+  /* Content column */
+  .timeline-item__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-1);
+    padding-bottom: var(--primitive-space-6);
+  }
+
+  .timeline-item__era {
+    font-family: var(--font-body);
+    font-size: var(--text-size-label);
+    color: var(--timeline-era-color);
+    letter-spacing: var(--tracking-tag);
+    text-transform: uppercase;
+  }
+
+  .timeline-item__title {
+    font-family: var(--font-display);
+    font-size: var(--text-size-subhead);
+    font-weight: 400;
+    letter-spacing: var(--tracking-heading);
+    color: var(--timeline-title-color);
+    line-height: var(--leading-heading);
+    margin: 0;
+    transition: color var(--motion-hover);
+  }
+
+  .timeline-item--era .timeline-item__title {
+    font-size: var(--text-size-h3);
+    color: var(--text-secondary);
+  }
+
+  .timeline-item--active .timeline-item__title {
+    color: var(--text-primary);
+  }
+
+  .timeline-item__title-link {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .timeline-item__title-link:hover .timeline-item__title {
+    color: var(--text-accent);
+  }
+
+  .timeline-item__description {
+    font-size: var(--text-size-small);
+    color: var(--text-tertiary);
+    line-height: var(--leading-body);
+    margin: 0;
+    margin-top: var(--primitive-space-1);
+  }
+</style>
+
+--- File: atoms/LionMark.astro ---
+---
+/**
+ * @component LionMark
+ * @layer atoms
+ *
+ * The Throughlion symbolic lion mark. Rendered as inline SVG
+ * so color inherits from CSS custom properties.
+ *
+ * The lion is a symbolic witness — timeless, restrained,
+ * archival. Not a mascot. See spec: BRAND.md / The Lion Symbol.
+ *
+ * @prop {number} [size=32] - Width/height in pixels
+ * @prop {string} [color] - CSS color value; defaults to currentColor
+ * @prop {'mark' | 'wordmark'} [variant='mark'] - Display variant
+ */
+
+export interface Props {
+  size?: number;
+  color?: string;
+  variant?: 'mark' | 'wordmark';
+  class?: string;
+}
+
+const {
+  size = 32,
+  color = 'currentColor',
+  variant = 'mark',
+  class: className,
+} = Astro.props;
+---
+
+{variant === 'mark' && (
+  <svg
+    class={`lion-mark ${className ?? ''}`}
+    width={size}
+    height={size}
+    viewBox="0 0 48 48"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    role="img"
+  >
+    <!-- Geometric lion head — emblematic, carved feeling -->
+    <!-- Outer frame -->
+    <rect x="2" y="2" width="44" height="44" rx="2" stroke={color} stroke-width="1" fill="none" opacity="0.3"/>
+    <!-- Mane arc -->
+    <path
+      d="M24 8 C16 8 10 14 10 22 C10 26 12 30 15 32"
+      stroke={color}
+      stroke-width="1.2"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M24 8 C32 8 38 14 38 22 C38 26 36 30 33 32"
+      stroke={color}
+      stroke-width="1.2"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <!-- Head shape -->
+    <path
+      d="M15 32 C15 38 19 42 24 42 C29 42 33 38 33 32 C33 27 29 24 24 24 C19 24 15 27 15 32Z"
+      stroke={color}
+      stroke-width="1.2"
+      fill="none"
+    />
+    <!-- Crown / brow line -->
+    <path
+      d="M18 28 L24 25 L30 28"
+      stroke={color}
+      stroke-width="1"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <!-- Eyes -->
+    <circle cx="20.5" cy="31" r="1.2" fill={color}/>
+    <circle cx="27.5" cy="31" r="1.2" fill={color}/>
+    <!-- Nose bridge -->
+    <line x1="24" y1="33" x2="24" y2="36" stroke={color} stroke-width="0.8" stroke-linecap="round" opacity="0.6"/>
+    <!-- Mouth -->
+    <path d="M21.5 37 Q24 39 26.5 37" stroke={color} stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.6"/>
+    <!-- Mane texture lines -->
+    <path d="M13 20 Q12 17 14 15" stroke={color} stroke-width="0.7" fill="none" stroke-linecap="round" opacity="0.4"/>
+    <path d="M35 20 Q36 17 34 15" stroke={color} stroke-width="0.7" fill="none" stroke-linecap="round" opacity="0.4"/>
+    <path d="M11 24 Q9 21 11 18" stroke={color} stroke-width="0.7" fill="none" stroke-linecap="round" opacity="0.4"/>
+    <path d="M37 24 Q39 21 37 18" stroke={color} stroke-width="0.7" fill="none" stroke-linecap="round" opacity="0.4"/>
+    <!-- Top crown accents -->
+    <path d="M20 9 L22 6 L24 8" stroke={color} stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.5"/>
+    <path d="M28 9 L26 6 L24 8" stroke={color} stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.5"/>
+  </svg>
+)}
+
+{variant === 'wordmark' && (
+  <span class={`lion-wordmark ${className ?? ''}`}>
+    <svg
+      class="lion-wordmark__mark"
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="44" height="44" rx="2" stroke={color} stroke-width="1" fill="none" opacity="0.3"/>
+      <path d="M24 8 C16 8 10 14 10 22 C10 26 12 30 15 32" stroke={color} stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M24 8 C32 8 38 14 38 22 C38 26 36 30 33 32" stroke={color} stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M15 32 C15 38 19 42 24 42 C29 42 33 38 33 32 C33 27 29 24 24 24 C19 24 15 27 15 32Z" stroke={color} stroke-width="1.2" fill="none"/>
+      <path d="M18 28 L24 25 L30 28" stroke={color} stroke-width="1" fill="none" stroke-linecap="round"/>
+      <circle cx="20.5" cy="31" r="1.2" fill={color}/>
+      <circle cx="27.5" cy="31" r="1.2" fill={color}/>
+      <line x1="24" y1="33" x2="24" y2="36" stroke={color} stroke-width="0.8" stroke-linecap="round" opacity="0.6"/>
+      <path d="M21.5 37 Q24 39 26.5 37" stroke={color} stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.6"/>
+    </svg>
+    <span class="lion-wordmark__text">Throughlion</span>
+  </span>
+)}
+
+<style>
+  .lion-mark {
+    flex-shrink: 0;
+    color: var(--logo-mark-color, var(--accent-primary));
+  }
+
+  .lion-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--primitive-space-3);
+  }
+
+  .lion-wordmark__mark {
+    color: var(--logo-mark-color, var(--accent-primary));
+    flex-shrink: 0;
+  }
+
+  .lion-wordmark__text {
+    font-family: var(--font-display);
+    font-size: var(--nav-logo-size);
+    font-weight: 500;
+    letter-spacing: var(--primitive-tracking-wide);
+    color: var(--logo-text-color, var(--text-primary));
+    line-height: 1;
+  }
+</style>
+
+--- File: atoms/Tag.astro ---
+---
+/**
+ * @component Tag
+ * @layer atoms
+ *
+ * A small labeled categorization pill.
+ * Used for themes, eras, and content types.
+ *
+ * @prop {string} label - Tag display text
+ * @prop {'default' | 'era' | 'theme' | 'accent'} [variant='default']
+ * @prop {'sm' | 'md'} [size='md']
+ * @prop {string} [href] - If provided, renders as an anchor
+ */
+
+export interface Props {
+  label: string;
+  variant?: 'default' | 'era' | 'theme' | 'accent';
+  size?: 'sm' | 'md';
+  href?: string;
+  class?: string;
+}
+
+const {
+  label,
+  variant = 'default',
+  size = 'md',
+  href,
+  class: className,
+} = Astro.props;
+
+const Element = href ? 'a' : 'span';
+---
+
+<Element
+  class={`tag tag--${size} ${className ?? ''}`}
+  data-variant={`tag-${variant}`}
+  href={href}
+>
+  {label}
+</Element>
+
+<style>
+  .tag {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: var(--tag-size);
+    letter-spacing: var(--tag-track);
+    text-transform: uppercase;
+    color: var(--tag-text);
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    border-radius: var(--primitive-radius-sm);
+    padding: 0.2em 0.6em;
+    line-height: 1;
+    white-space: nowrap;
+    transition: color var(--motion-hover), border-color var(--motion-hover);
+  }
+
+  .tag--sm {
+    font-size: var(--text-size-label);
+    padding: 0.15em 0.5em;
+  }
+
+  a.tag:hover {
+    color: var(--text-primary);
+    border-color: var(--border-standard);
+  }
+</style>
+
+--- File: atoms/Kicker.astro ---
+---
+/**
+ * @component Kicker
+ * @layer atoms
+ *
+ * Eyebrow / kicker text — appears above headings to provide
+ * category or section context. Uppercase, spaced, bronze.
+ *
+ * @prop {string} text - The kicker text
+ * @prop {'default' | 'muted' | 'accent'} [tone='default']
+ * @prop {boolean} [ruled=false] - Prepend a short horizontal rule
+ */
+
+export interface Props {
+  text: string;
+  tone?: 'default' | 'muted' | 'accent';
+  ruled?: boolean;
+  class?: string;
+}
+
+const {
+  text,
+  tone = 'default',
+  ruled = false,
+  class: className,
+} = Astro.props;
+---
+
+<p class={`kicker kicker--${tone} ${ruled ? 'kicker--ruled' : ''} ${className ?? ''}`}>
+  {ruled && <span class="kicker__rule" aria-hidden="true"></span>}
+  {text}
+</p>
+
+<style>
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--primitive-space-3);
+    font-family: var(--font-body);
+    font-size: var(--kicker-size);
+    font-weight: 500;
+    letter-spacing: var(--kicker-track);
+    text-transform: uppercase;
+    color: var(--kicker-color);
+    line-height: 1;
+  }
+
+  .kicker--muted {
+    color: var(--text-muted);
+  }
+
+  .kicker--accent {
+    color: var(--accent-bright);
+  }
+
+  .kicker__rule {
+    display: inline-block;
+    width: 2rem;
+    height: 1px;
+    background-color: var(--kicker-color);
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+</style>
+
+--- File: atoms/Divider.astro ---
+---
+/**
+ * @component Divider
+ * @layer atoms
+ *
+ * Horizontal rule divider. Supports standard, accented,
+ * and ornamental variants.
+ *
+ * @prop {'standard' | 'accent' | 'ornament'} [variant='standard']
+ * @prop {'full' | 'narrow' | 'text'} [width='full']
+ */
+
+export interface Props {
+  variant?: 'standard' | 'accent' | 'ornament';
+  width?: 'full' | 'narrow' | 'text';
+  class?: string;
+}
+
+const {
+  variant = 'standard',
+  width = 'full',
+  class: className,
+} = Astro.props;
+---
+
+{variant === 'ornament' ? (
+  <div class={`divider divider--ornament divider--${width} ${className ?? ''}`} aria-hidden="true">
+    <span class="divider__line"></span>
+    <span class="divider__glyph">◆</span>
+    <span class="divider__line"></span>
+  </div>
+) : (
+  <hr class={`divider divider--${variant} divider--${width} ${className ?? ''}`} />
+)}
+
+<style>
+  .divider {
+    border: none;
+    margin-block: var(--primitive-space-8);
+  }
+
+  hr.divider--standard {
+    border-top: 1px solid var(--divider-color);
+  }
+
+  hr.divider--accent {
+    border-top: 1px solid var(--divider-accent);
+  }
+
+  /* Width modifiers */
+  .divider--full   { width: 100%; }
+  .divider--narrow { width: 4rem; }
+  .divider--text   { max-width: var(--layout-text); }
+
+  /* Ornament variant */
+  .divider--ornament {
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-space-4);
+  }
+
+  .divider__line {
+    flex: 1;
+    height: 1px;
+    background-color: var(--divider-color);
+  }
+
+  .divider__glyph {
+    font-size: var(--text-size-caption);
+    color: var(--accent-primary);
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+</style>
+
+--- File: atoms/TimelineDot.astro ---
+---
+/**
+ * @component TimelineDot
+ * @layer atoms
+ *
+ * The atomic point marker on a timeline rail.
+ * Can be active (filled bronze) or passive (outlined).
+ *
+ * @prop {boolean} [active=false] - Whether this point is the active/current one
+ * @prop {'sm' | 'md' | 'lg'} [size='md']
+ */
+
+export interface Props {
+  active?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const {
+  active = false,
+  size = 'md',
+  class: className,
+} = Astro.props;
+---
+
+<span
+  class={`timeline-dot timeline-dot--${size} ${active ? 'timeline-dot--active' : ''} ${className ?? ''}`}
+  aria-hidden="true"
+></span>
+
+<style>
+  .timeline-dot {
+    display: inline-block;
+    border-radius: var(--primitive-radius-full);
+    border: 1px solid var(--timeline-dot-color);
+    background-color: var(--timeline-dot-bg);
+    flex-shrink: 0;
+    transition: background-color var(--motion-hover), transform var(--motion-hover);
+  }
+
+  /* Size scale */
+  .timeline-dot--sm { width: 5px;  height: 5px; }
+  .timeline-dot--md { width: 8px;  height: 8px; }
+  .timeline-dot--lg { width: 12px; height: 12px; }
+
+  /* Active state */
+  .timeline-dot--active {
+    background-color: var(--timeline-dot-color);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--timeline-dot-color) 20%, transparent);
+  }
+</style>
+
+--- File: atoms/Button.astro ---
+---
+/**
+ * @component Button
+ * @layer atoms
+ *
+ * Interaction trigger. Restrained and typography-first —
+ * UI is secondary to content per the design spec.
+ *
+ * @prop {'primary' | 'ghost' | 'text'} [variant='primary']
+ * @prop {'sm' | 'md' | 'lg'} [size='md']
+ * @prop {string} [href] - If provided, renders as <a>
+ * @prop {string} [type] - Button type attribute
+ * @prop {boolean} [disabled=false]
+ */
+
+export interface Props {
+  variant?: 'primary' | 'ghost' | 'text';
+  size?: 'sm' | 'md' | 'lg';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  disabled = false,
+  class: className,
+} = Astro.props;
+
+const Element = href ? 'a' : 'button';
+---
+
+<Element
+  class={`btn btn--${variant} btn--${size} ${className ?? ''}`}
+  href={href}
+  type={!href ? type : undefined}
+  disabled={!href && disabled}
+  aria-disabled={href && disabled ? 'true' : undefined}
+>
+  <slot />
+</Element>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--primitive-space-2);
+    font-family: var(--font-body);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-radius: var(--primitive-radius-sm);
+    transition:
+      background-color var(--motion-hover),
+      color var(--motion-hover),
+      border-color var(--motion-hover);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Size scale */
+  .btn--sm {
+    font-size: var(--text-size-label);
+    padding: var(--primitive-space-2) var(--primitive-space-4);
+  }
+  .btn--md {
+    font-size: var(--text-size-meta);
+    padding: var(--primitive-space-3) var(--primitive-space-6);
+  }
+  .btn--lg {
+    font-size: var(--text-size-small);
+    padding: var(--primitive-space-4) var(--primitive-space-8);
+  }
+
+  /* Primary variant — outlined bronze */
+  .btn--primary {
+    background: var(--btn-primary-bg);
+    border-color: var(--btn-primary-border);
+    color: var(--btn-primary-text);
+  }
+  .btn--primary:hover {
+    background: var(--btn-primary-bg-hover);
+    color: var(--btn-primary-text-hover);
+  }
+
+  /* Ghost variant — low-key */
+  .btn--ghost {
+    background: transparent;
+    border-color: var(--border-subtle);
+    color: var(--btn-ghost-text);
+  }
+  .btn--ghost:hover {
+    border-color: var(--border-standard);
+    color: var(--btn-ghost-text-hover);
+  }
+
+  /* Text variant — no border */
+  .btn--text {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-secondary);
+    padding-inline: 0;
+    letter-spacing: var(--tracking-wide);
+  }
+  .btn--text:hover {
+    color: var(--text-primary);
+  }
+</style>
+
+--- File: layout/SectionHeader.astro ---
+---
+/**
+ * @component SectionHeader
+ * @layer molecules
+ *
+ * Reusable section heading group: kicker + headline + optional
+ * lead text + optional CTA. Provides consistent vertical rhythm
+ * across all page sections.
+ *
+ * Composes: Kicker (atom), Button (atom).
+ *
+ * @prop {string} [kicker] - Eyebrow label
+ * @prop {string} heading - Main heading text
+ * @prop {string} [lead] - Optional lead/subheading paragraph
+ * @prop {string} [ctaLabel] - Optional CTA button label
+ * @prop {string} [ctaHref] - CTA destination
+ * @prop {'left' | 'center'} [align='left']
+ * @prop {'h2' | 'h3'} [headingLevel='h2']
+ */
+
+import Kicker from '../atoms/Kicker.astro';
+import Button from '../atoms/Button.astro';
+
+export interface Props {
+  kicker?: string;
+  heading: string;
+  lead?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  align?: 'left' | 'center';
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+}
+
+const {
+  kicker,
+  heading,
+  lead,
+  ctaLabel,
+  ctaHref,
+  align = 'left',
+  headingLevel: HeadingTag = 'h2',
+  class: className,
+} = Astro.props;
+---
+
+<header class={`section-header section-header--${align} ${className ?? ''}`}>
+  {kicker && (
+    <Kicker text={kicker} ruled={align === 'left'} class="section-header__kicker" />
+  )}
+
+  <HeadingTag class="section-header__heading">
+    {heading}
+  </HeadingTag>
+
+  {lead && (
+    <p class="section-header__lead">{lead}</p>
+  )}
+
+  {ctaLabel && ctaHref && (
+    <Button
+      variant="text"
+      href={ctaHref}
+      class="section-header__cta"
+    >
+      {ctaLabel} →
+    </Button>
+  )}
+</header>
+
+<style>
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-4);
+  }
+
+  .section-header--center {
+    align-items: center;
+    text-align: center;
+  }
+
+  .section-header__kicker {
+    /* inherits from Kicker atom */
+  }
+
+  .section-header__heading {
+    font-family: var(--font-display);
+    font-size: var(--text-size-h2);
+    font-weight: 400;
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--text-primary);
+    max-width: 18ch;
+  }
+
+  .section-header--center .section-header__heading {
+    max-width: 22ch;
+  }
+
+  .section-header__lead {
+    font-size: var(--text-size-lead);
+    color: var(--text-secondary);
+    line-height: var(--leading-body);
+    max-width: 54ch;
+    margin: 0;
+  }
+
+  .section-header__cta {
+    margin-top: var(--primitive-space-2);
+    font-size: var(--text-size-small);
+    letter-spacing: var(--tracking-tag);
+    color: var(--text-accent);
+  }
+
+  .section-header__cta:hover {
+    color: var(--accent-bright);
+  }
+
+  /* Responsive scale-down */
+  @media (max-width: 768px) {
+    .section-header__heading {
+      font-size: var(--text-size-h3);
+    }
+  }
+</style>
+
+--- File: layout/HeroSection.astro ---
+---
+/**
+ * @component HeroSection
+ * @layer organisms
+ *
+ * Cinematic homepage hero. Full-viewport, atmospheric.
+ *
+ * The first impression should feel like a documentary
+ * unfolding — temporal scale, quiet gravity, immersive.
+ * See spec: UX_PRINCIPALS.md / First Impression Principle.
+ *
+ * Composes: Kicker (atom), Button (atom).
+ *
+ * @prop {string} [kicker='A History Platform']
+ * @prop {string} heading - Main hero heading
+ * @prop {string} [subheading] - Supporting paragraph
+ * @prop {string} [ctaPrimaryLabel]
+ * @prop {string} [ctaPrimaryHref]
+ * @prop {string} [ctaSecondaryLabel]
+ * @prop {string} [ctaSecondaryHref]
+ */
+
+import Kicker from '../atoms/Kicker.astro';
+import Button from '../atoms/Button.astro';
+
+export interface Props {
+  kicker?: string;
+  heading: string;
+  subheading?: string;
+  ctaPrimaryLabel?: string;
+  ctaPrimaryHref?: string;
+  ctaSecondaryLabel?: string;
+  ctaSecondaryHref?: string;
+}
+
+const {
+  kicker = 'History as living system',
+  heading,
+  subheading,
+  ctaPrimaryLabel,
+  ctaPrimaryHref,
+  ctaSecondaryLabel,
+  ctaSecondaryHref,
+} = Astro.props;
+---
+
+<section class="hero" data-theme="midnight" aria-labelledby="hero-heading">
+  <!-- Atmospheric background layer -->
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__grain"></div>
+    <div class="hero__vignette"></div>
+    <!-- Archival map grid overlay -->
+    <div class="hero__grid-overlay"></div>
+  </div>
+
+  <!-- Temporal scale decorative element -->
+  <aside class="hero__timeline-mark" aria-hidden="true">
+    <div class="hero__timeline-rail"></div>
+    <div class="hero__timeline-labels">
+      <span>3000 BCE</span>
+      <span>1 CE</span>
+      <span>500</span>
+      <span>1000</span>
+      <span>1500</span>
+      <span>1900</span>
+      <span>NOW</span>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="hero__content container">
+    <div class="hero__text animate-fade-up">
+      <Kicker text={kicker} class="hero__kicker" />
+
+      <h1 class="hero__heading" id="hero-heading">
+        {heading}
+      </h1>
+
+      {subheading && (
+        <p class="hero__subheading">{subheading}</p>
+      )}
+
+      {(ctaPrimaryLabel || ctaSecondaryLabel) && (
+        <div class="hero__actions">
+          {ctaPrimaryLabel && ctaPrimaryHref && (
+            <Button variant="primary" size="lg" href={ctaPrimaryHref}>
+              {ctaPrimaryLabel}
+            </Button>
+          )}
+          {ctaSecondaryLabel && ctaSecondaryHref && (
+            <Button variant="text" size="lg" href={ctaSecondaryHref}>
+              {ctaSecondaryLabel} →
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="hero__scroll-indicator animate-fade-in" aria-hidden="true">
+      <span class="hero__scroll-line"></span>
+      <span class="hero__scroll-label">Scroll</span>
+    </div>
+  </div>
+
+  <!-- Bottom statistics bar -->
+  <footer class="hero__stats" aria-label="Platform statistics">
+    <div class="container">
+      <ul class="hero__stats-list" role="list">
+        <li class="hero__stat">
+          <strong class="hero__stat-value">5,000+</strong>
+          <span class="hero__stat-label">Years of history</span>
+        </li>
+        <li class="hero__stat-sep" aria-hidden="true"></li>
+        <li class="hero__stat">
+          <strong class="hero__stat-value">Interconnected</strong>
+          <span class="hero__stat-label">Systems approach</span>
+        </li>
+        <li class="hero__stat-sep" aria-hidden="true"></li>
+        <li class="hero__stat">
+          <strong class="hero__stat-value">Ordinary lives</strong>
+          <span class="hero__stat-label">At the center</span>
+        </li>
+      </ul>
+    </div>
+  </footer>
+</section>
+
+<style>
+  /* ─── Hero Shell ──────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface-recessed);
+    overflow: hidden;
+  }
+
+  /* ─── Background Layers ───────────────────────────────────── */
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Film grain texture via SVG filter */
+  .hero__grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 200px 200px;
+  }
+
+  /* Radial vignette — darkens edges */
+  .hero__vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 100% 80% at 50% 40%,
+      transparent 30%,
+      rgba(8, 8, 8, 0.7) 100%
+    );
+  }
+
+  /* Subtle archival grid */
+  .hero__grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(166, 124, 82, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(166, 124, 82, 0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+
+  /* ─── Timeline Decoration ─────────────────────────────────── */
+  .hero__timeline-mark {
+    position: absolute;
+    right: var(--primitive-space-8);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--primitive-space-2);
+    height: 40vh;
+    opacity: 0.35;
+  }
+
+  .hero__timeline-rail {
+    width: 1px;
+    flex: 1;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--accent-primary) 20%,
+      var(--accent-primary) 80%,
+      transparent
+    );
+  }
+
+  .hero__timeline-labels {
+    position: absolute;
+    right: calc(100% + var(--primitive-space-3));
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-family: var(--font-body);
+    font-size: var(--text-size-label);
+    letter-spacing: var(--tracking-wide);
+    color: var(--text-tertiary);
+    white-space: nowrap;
+  }
+
+  /* ─── Main Content ────────────────────────────────────────── */
+  .hero__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: var(--primitive-space-20);
+    padding-top: calc(var(--nav-height) + var(--primitive-space-16));
+  }
+
+  .hero__text {
+    max-width: 44rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-6);
+  }
+
+  /* ─── Typography ──────────────────────────────────────────── */
+  .hero__kicker {
+    color: var(--accent-primary);
+    opacity: 0.9;
+  }
+
+  .hero__heading {
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-size-h2), 6vw, var(--text-size-hero));
+    font-weight: 300;
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--text-primary);
+    max-width: 16ch;
+  }
+
+  .hero__subheading {
+    font-size: var(--text-size-lead);
+    color: var(--text-secondary);
+    line-height: var(--leading-body);
+    max-width: 52ch;
+    margin: 0;
+  }
+
+  .hero__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-space-6);
+    flex-wrap: wrap;
+    margin-top: var(--primitive-space-2);
+  }
+
+  /* ─── Scroll Indicator ────────────────────────────────────── */
+  .hero__scroll-indicator {
+    position: absolute;
+    bottom: var(--primitive-space-20);
+    right: var(--layout-gutter);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--primitive-space-3);
+    opacity: 0.4;
+    animation-delay: 1.8s;
+  }
+
+  .hero__scroll-line {
+    width: 1px;
+    height: 3rem;
+    background: linear-gradient(to bottom, transparent, var(--text-tertiary));
+    animation: scrollPulse 2.4s ease-in-out infinite;
+  }
+
+  .hero__scroll-label {
+    font-family: var(--font-body);
+    font-size: var(--text-size-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    writing-mode: vertical-rl;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.8); transform-origin: top; }
+    50%       { opacity: 0.8; transform: scaleY(1);   transform-origin: top; }
+  }
+
+  /* ─── Stats Footer Bar ────────────────────────────────────── */
+  .hero__stats {
+    border-top: 1px solid var(--border-subtle);
+    padding-block: var(--primitive-space-5);
+    background: rgba(8, 8, 8, 0.6);
+    backdrop-filter: blur(8px);
+  }
+
+  .hero__stats-list {
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-space-8);
+    flex-wrap: wrap;
+  }
+
+  .hero__stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-1);
+  }
+
+  .hero__stat-value {
+    font-family: var(--font-display);
+    font-size: var(--text-size-subhead);
+    font-weight: 400;
+    color: var(--text-primary);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .hero__stat-label {
+    font-size: var(--text-size-label);
+    color: var(--text-tertiary);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .hero__stat-sep {
+    width: 1px;
+    height: 2.5rem;
+    background-color: var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  /* ─── Mobile ──────────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .hero__timeline-mark,
+    .hero__scroll-indicator,
+    .hero__stat-sep {
+      display: none;
+    }
+
+    .hero__content {
+      padding-bottom: var(--primitive-space-16);
+    }
+
+    .hero__stats-list {
+      gap: var(--primitive-space-6);
+    }
+  }
+</style>
+
+--- File: layout/FeaturedGrid.astro ---
+---
+/**
+ * @component FeaturedGrid
+ * @layer organisms
+ *
+ * Editorial article grid with asymmetric layout.
+ * One featured (large) card + up to 4 supporting cards.
+ *
+ * Layout mirrors a documentary table of contents —
+ * assembled, not dumped. See spec: DESIGN.md / Grid System.
+ *
+ * Composes: SectionHeader (molecule), ArticleCard (molecule).
+ *
+ * @prop {Article[]} articles - Array of articles to display
+ * @prop {string} [kicker]
+ * @prop {string} [heading]
+ * @prop {string} [ctaLabel]
+ * @prop {string} [ctaHref]
+ */
+
+import SectionHeader from './SectionHeader.astro';
+import ArticleCard from '../articles/ArticleCard.astro';
+
+/** @type Article data shape */
+export interface Article {
+  title: string;
+  href: string;
+  excerpt?: string;
+  era?: string;
+  themes?: string[];
+  date?: string;
+  readTime?: string;
+  imageUrl?: string;
+}
+
+export interface Props {
+  articles: Article[];
+  kicker?: string;
+  heading?: string;
+  lead?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+const {
+  articles,
+  kicker = 'Featured',
+  heading = 'Recent Explorations',
+  lead,
+  ctaLabel,
+  ctaHref,
+} = Astro.props;
+
+const [featured, ...rest] = articles;
+---
+
+<section class="featured-grid section" data-mood="dark">
+  <div class="container">
+    <SectionHeader
+      kicker={kicker}
+      heading={heading}
+      lead={lead}
+      ctaLabel={ctaLabel}
+      ctaHref={ctaHref}
+      class="featured-grid__header"
+    />
+
+    <div class="featured-grid__layout">
+      <!-- Featured card (large) -->
+      {featured && (
+        <div class="featured-grid__primary">
+          <ArticleCard
+            {...featured}
+            variant="featured"
+            class="animate-fade-up"
+          />
+        </div>
+      )}
+
+      <!-- Supporting cards -->
+      {rest.length > 0 && (
+        <div class="featured-grid__secondary stagger">
+          {rest.slice(0, 4).map((article) => (
+            <ArticleCard
+              {...article}
+              variant="default"
+              class="animate-fade-up"
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .featured-grid {
+    background-color: var(--section-bg);
+  }
+
+  .featured-grid__header {
+    margin-bottom: var(--primitive-space-12);
+  }
+
+  /* Asymmetric two-column layout */
+  .featured-grid__layout {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--primitive-space-6);
+    align-items: start;
+  }
+
+  /* Featured column */
+  .featured-grid__primary {
+    /* spans full height */
+  }
+
+  .featured-grid__primary .article-card {
+    height: 100%;
+  }
+
+  /* Secondary column — 2-up grid */
+  .featured-grid__secondary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--primitive-space-4);
+  }
+
+  /* When fewer than 3 supporting articles — stack them */
+  .featured-grid__secondary:has(:nth-child(1):last-child),
+  .featured-grid__secondary:has(:nth-child(2):last-child) {
+    grid-template-columns: 1fr;
+  }
+
+  /* Mobile: stack everything */
+  @media (max-width: 900px) {
+    .featured-grid__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .featured-grid__secondary {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .featured-grid__secondary {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+--- File: layout/TimelineRail.astro ---
+---
+/**
+ * @component TimelineRail
+ * @layer organisms
+ *
+ * A chronological timeline section with sticky era navigation.
+ * Shows events across eras with a vertical rail.
+ *
+ * Emphasizes simultaneity and temporal layering per the
+ * design spec (Temporal Layering Principle, MOTION.md).
+ *
+ * Composes: SectionHeader (molecule), TimelineItem (molecule).
+ *
+ * @prop {TimelineEntry[]} entries - Sorted chronological entries
+ * @prop {string} [heading]
+ * @prop {string} [kicker]
+ */
+
+import SectionHeader from './SectionHeader.astro';
+import TimelineItem from '../time/TimelineItem.astro';
+
+/** @type A single entry in the timeline */
+export interface TimelineEntry {
+  year: string;
+  title: string;
+  description?: string;
+  era?: string;
+  type?: 'event' | 'era' | 'milestone';
+  href?: string;
+}
+
+export interface Props {
+  entries: TimelineEntry[];
+  heading?: string;
+  kicker?: string;
+  lead?: string;
+}
+
+const {
+  entries,
+  heading = 'Through Time',
+  kicker = 'Chronology',
+  lead,
+} = Astro.props;
+
+// Group entries by era for the sticky nav
+const eras = [...new Set(entries.map(e => e.era).filter(Boolean))];
+---
+
+<section class="timeline-rail section section-border-top" data-mood="mid">
+  <div class="container">
+    <SectionHeader
+      kicker={kicker}
+      heading={heading}
+      lead={lead}
+      class="timeline-rail__header"
+    />
+
+    <div class="timeline-rail__layout">
+      <!-- Sticky era navigation sidebar -->
+      {eras.length > 1 && (
+        <aside class="timeline-rail__era-nav" aria-label="Navigate by era">
+          <p class="timeline-rail__era-nav-label">Eras</p>
+          <ul role="list">
+            {eras.map((era) => (
+              <li>
+                <a
+                  class="timeline-rail__era-link"
+                  href={`#era-${era?.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  {era}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+
+      <!-- Timeline entries -->
+      <div class="timeline-rail__entries">
+        {entries.map((entry, i) => (
+          <TimelineItem
+            year={entry.year}
+            title={entry.title}
+            description={entry.description}
+            era={entry.era}
+            type={entry.type}
+            href={entry.href}
+            id={entry.type === 'era' ? `era-${entry.era?.toLowerCase().replace(/\s+/g, '-')}` : undefined}
+          />
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline-rail {
+    background-color: var(--section-bg);
+  }
+
+  .timeline-rail__header {
+    margin-bottom: var(--primitive-space-12);
+    max-width: 44rem;
+  }
+
+  .timeline-rail__layout {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    gap: var(--primitive-space-12);
+    align-items: start;
+  }
+
+  /* Sticky era nav sidebar */
+  .timeline-rail__era-nav {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--primitive-space-8));
+  }
+
+  .timeline-rail__era-nav-label {
+    font-family: var(--font-body);
+    font-size: var(--text-size-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: var(--primitive-space-4);
+  }
+
+  .timeline-rail__era-nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-3);
+    border-left: 1px solid var(--timeline-rail-color);
+    padding-left: var(--primitive-space-4);
+  }
+
+  .timeline-rail__era-link {
+    font-size: var(--text-size-small);
+    color: var(--text-tertiary);
+    text-decoration: none;
+    transition: color var(--motion-hover);
+    line-height: 1.2;
+  }
+
+  .timeline-rail__era-link:hover {
+    color: var(--text-accent);
+  }
+
+  /* Timeline entries */
+  .timeline-rail__entries {
+    /* Just stacks TimelineItem components */
+  }
+
+  /* Mobile: hide sidebar, full width entries */
+  @media (max-width: 768px) {
+    .timeline-rail__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .timeline-rail__era-nav {
+      display: none;
+    }
+  }
+</style>
+
+--- File: layout/ThemeExplorer.astro ---
+---
+/**
+ * @component ThemeExplorer
+ * @layer organisms
+ *
+ * Thematic navigation grid. Themes are the primary discovery
+ * and interpretation axis (System Ontology, spec.md).
+ *
+ * Displays 6–8 theme categories as navigable cards with
+ * a short descriptor. Encourages lateral exploration.
+ *
+ * Composes: SectionHeader (molecule), Kicker (atom).
+ *
+ * @prop {Theme[]} themes - Theme entries
+ * @prop {string} [heading]
+ * @prop {string} [kicker]
+ */
+
+import SectionHeader from './SectionHeader.astro';
+
+/** @type Theme exploration entry */
+export interface Theme {
+  id: string;
+  title: string;
+  description: string;
+  href: string;
+  /** Unicode glyph or short symbol */
+  symbol?: string;
+  count?: number;
+}
+
+export interface Props {
+  themes: Theme[];
+  heading?: string;
+  kicker?: string;
+  lead?: string;
+}
+
+const {
+  themes,
+  heading = 'Themes of Civilization',
+  kicker = 'Explore',
+  lead,
+} = Astro.props;
+---
+
+<section class="theme-explorer section section-border-top" data-mood="light">
+  <div class="container">
+    <SectionHeader
+      kicker={kicker}
+      heading={heading}
+      lead={lead}
+      class="theme-explorer__header"
+    />
+
+    <ul class="theme-explorer__grid stagger" role="list">
+      {themes.map((theme) => (
+        <li>
+          <a
+            class="theme-card animate-fade-up"
+            href={theme.href}
+            aria-label={`Explore theme: ${theme.title}`}
+          >
+            {theme.symbol && (
+              <span class="theme-card__symbol" aria-hidden="true">
+                {theme.symbol}
+              </span>
+            )}
+            <div class="theme-card__body">
+              <h3 class="theme-card__title">{theme.title}</h3>
+              <p class="theme-card__description">{theme.description}</p>
+            </div>
+            {theme.count !== undefined && (
+              <span class="theme-card__count">{theme.count} articles</span>
+            )}
+            <span class="theme-card__arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .theme-explorer {
+    background-color: var(--section-bg);
+  }
+
+  .theme-explorer__header {
+    margin-bottom: var(--primitive-space-12);
+  }
+
+  /* Grid: 3 columns → 2 → 1 */
+  .theme-explorer__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--primitive-space-4);
+  }
+
+  /* ─── Theme Card ──────────────────────────────────────────── */
+  .theme-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-3);
+    padding: var(--primitive-space-6);
+    background: var(--theme-item-bg);
+    border: 1px solid var(--theme-item-border);
+    border-radius: var(--primitive-radius-sm);
+    text-decoration: none;
+    position: relative;
+    transition:
+      border-color var(--motion-ui),
+      background-color var(--motion-ui);
+    overflow: hidden;
+  }
+
+  .theme-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--accent-primary) 4%, transparent),
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity var(--motion-ui);
+  }
+
+  .theme-card:hover {
+    border-color: var(--theme-item-hover-border);
+  }
+
+  .theme-card:hover::before {
+    opacity: 1;
+  }
+
+  /* Symbol */
+  .theme-card__symbol {
+    font-size: var(--text-size-h3);
+    line-height: 1;
+    opacity: 0.5;
+    filter: grayscale(0.5);
+    transition: opacity var(--motion-hover);
+  }
+
+  .theme-card:hover .theme-card__symbol {
+    opacity: 0.8;
+  }
+
+  /* Body */
+  .theme-card__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-2);
+  }
+
+  .theme-card__title {
+    font-family: var(--font-display);
+    font-size: var(--text-size-h4);
+    font-weight: 400;
+    letter-spacing: var(--tracking-heading);
+    color: var(--theme-item-text);
+    line-height: var(--leading-heading);
+    transition: color var(--motion-hover);
+  }
+
+  .theme-card:hover .theme-card__title {
+    color: var(--theme-item-hover-text);
+  }
+
+  .theme-card__description {
+    font-size: var(--text-size-small);
+    color: var(--text-tertiary);
+    line-height: var(--leading-body);
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Count */
+  .theme-card__count {
+    font-size: var(--text-size-label);
+    color: var(--text-muted);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  /* Arrow */
+  .theme-card__arrow {
+    position: absolute;
+    top: var(--primitive-space-6);
+    right: var(--primitive-space-6);
+    color: var(--accent-primary);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity var(--motion-hover),
+      transform var(--motion-hover);
+    font-size: var(--text-size-body);
+  }
+
+  .theme-card:hover .theme-card__arrow {
+    opacity: 0.7;
+    transform: translateX(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .theme-explorer__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .theme-explorer__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+

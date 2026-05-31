@@ -1,0 +1,83 @@
+---
+/**
+ * @component MetaRow
+ * @layer molecules
+ *
+ * Metadata display row for articles and events.
+ * Composes small text atoms with separator glyphs.
+ *
+ * Accepts an array of meta items, renders them
+ * separated by a subtle dot or pipe character.
+ *
+ * @prop {MetaItem[]} items - Array of metadata items to display
+ * @prop {'dot' | 'slash' | 'pipe'} [separator='dot']
+ */
+
+export interface MetaItem {
+  /** Display text */
+  label: string;
+  /** Optional icon character or symbol */
+  icon?: string;
+}
+
+export interface Props {
+  items: MetaItem[];
+  separator?: 'dot' | 'slash' | 'pipe';
+  class?: string;
+}
+
+const {
+  items,
+  separator = 'dot',
+  class: className,
+} = Astro.props;
+
+const separatorGlyph = {
+  dot: '·',
+  slash: '/',
+  pipe: '|',
+}[separator];
+---
+
+<div class={`meta-row ${className ?? ''}`} aria-label="Article metadata">
+  {items.map((item, i) => (
+    <>
+      {i > 0 && (
+        <span class="meta-row__sep" aria-hidden="true">{separatorGlyph}</span>
+      )}
+      <span class="meta-row__item">
+        {item.icon && <span class="meta-row__icon" aria-hidden="true">{item.icon}</span>}
+        {item.label}
+      </span>
+    </>
+  ))}
+</div>
+
+<style>
+  .meta-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--primitive-space-2);
+    font-family: var(--font-body);
+    font-size: var(--meta-size);
+    color: var(--meta-color);
+    line-height: 1;
+  }
+
+  .meta-row__sep {
+    color: var(--meta-sep-color);
+    opacity: 0.5;
+  }
+
+  .meta-row__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--primitive-space-1);
+  }
+
+  .meta-row__icon {
+    opacity: 0.6;
+    font-size: 0.85em;
+  }
+</style>

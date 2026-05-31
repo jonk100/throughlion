@@ -1,0 +1,248 @@
+--- File: content.config.ts ---
+import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
+
+/**
+ * Shared schema fragments
+ */
+const historicalDate = z.union([
+  z.string(),
+  z.object({
+    label: z.string(),
+    start: z.string().optional(),
+    end: z.string().optional(),
+    approximate: z.boolean().optional(),
+  }),
+]);
+
+const causalBlock = z.object({
+  primary: z.array(z.string()).optional(),
+  secondary: z.array(z.string()).optional(),
+  structural: z.array(z.string()).optional(),
+});
+
+const livedExperience = z.object({
+  work: z.string().optional(),
+  home: z.string().optional(),
+  food: z.string().optional(),
+  animals: z.string().optional(),
+  communication: z.string().optional(),
+  fear: z.string().optional(),
+  socialStructure: z.string().optional(),
+});
+
+const related = z.object({
+  events: z.array(z.string()).optional(),
+  people: z.array(z.string()).optional(),
+  eras: z.array(z.string()).optional(),
+  places: z.array(z.string()).optional(),
+  animals: z.array(z.string()).optional(),
+});
+
+/**
+ * ERA
+ */
+const eras = defineCollection({
+  schema: z.object({
+    id: z.string(),
+    title: z.string(),
+    slug: z.string(),
+    summary: z.string().optional(),
+    themes: z.array(z.string()).optional(),
+    uncertainty: z.string().optional(),
+    related: related.optional(),
+
+    type: z.literal("era"),
+    period: historicalDate,
+    regions: z.array(z.string()).optional(),
+    systems: z
+      .object({
+        political: z.array(z.string()).optional(),
+        economic: z.array(z.string()).optional(),
+        technological: z.array(z.string()).optional(),
+        cultural: z.array(z.string()).optional(),
+      })
+      .optional(),
+    narrative: z.string().optional(),
+  }),
+});
+
+/**
+ * EVENT
+ */
+const events = defineCollection({
+  schema: z.object({
+    id: z.string(),
+    title: z.string(),
+    slug: z.string(),
+    summary: z.string().optional(),
+    themes: z.array(z.string()).optional(),
+    uncertainty: z.string().optional(),
+    related: related.optional(),
+
+    type: z.literal("event"),
+    date: historicalDate,
+    scale: z.enum(["local", "regional", "civilizational", "global"]).optional(),
+
+    description: z.string(),
+    causes: causalBlock.optional(),
+
+    consequences: z
+      .object({
+        immediate: z.array(z.string()).optional(),
+        longTerm: z.array(z.string()).optional(),
+        cultural: z.array(z.string()).optional(),
+        technological: z.array(z.string()).optional(),
+      })
+      .optional(),
+
+    livedExperience: livedExperience.optional(),
+    contemporaries: z.array(z.string()).optional(),
+  }),
+});
+
+/**
+ * PERSON
+ */
+const people = defineCollection({
+  schema: z.object({
+    id: z.string(),
+    title: z.string(),
+    slug: z.string(),
+    summary: z.string().optional(),
+    themes: z.array(z.string()).optional(),
+    uncertainty: z.string().optional(),
+    related: related.optional(),
+
+    type: z.literal("person"),
+
+    lifespan: z
+      .object({
+        birth: z.string().optional(),
+        death: z.string().optional(),
+      })
+      .optional(),
+
+    roles: z.array(z.string()).optional(),
+    systems: z.array(z.string()).optional(),
+    constraints: z.array(z.string()).optional(),
+    actions: z.array(z.string()).optional(),
+    livedExperience: livedExperience.optional(),
+  }),
+});
+
+/**
+ * ANIMAL
+ */
+const animals = defineCollection({
+  schema: z.object({
+    id: z.string(),
+    title: z.string(),
+    slug: z.string(),
+    summary: z.string().optional(),
+    themes: z.array(z.string()).optional(),
+    uncertainty: z.string().optional(),
+    related: related.optional(),
+
+    type: z.literal("animal"),
+
+    species: z.string(),
+
+    roles: z
+      .array(
+        z.enum([
+          "companion",
+          "labor",
+          "transport",
+          "food",
+          "symbolic",
+          "military",
+          "wild",
+        ])
+      )
+      .optional(),
+
+    humanRelationship: z.string().optional(),
+    ecologicalRole: z.string().optional(),
+    historicalContext: z.string().optional(),
+  }),
+});
+
+/**
+ * PLACE
+ */
+const places = defineCollection({
+  schema: z.object({
+    id: z.string(),
+    title: z.string(),
+    slug: z.string(),
+    summary: z.string().optional(),
+    themes: z.array(z.string()).optional(),
+    uncertainty: z.string().optional(),
+    related: related.optional(),
+
+    type: z.literal("place"),
+
+    coordinates: z
+      .object({
+        lat: z.number(),
+        lng: z.number(),
+      })
+      .optional(),
+
+    region: z.string().optional(),
+    significance: z.string().optional(),
+    systems: z.array(z.string()).optional(),
+    events: z.array(z.string()).optional(),
+  }),
+});
+
+/**
+ * ARTICLE
+ */
+const articles = defineCollection({
+  schema: z.object({
+    id: z.string(),
+    title: z.string(),
+    slug: z.string(),
+    summary: z.string().optional(),
+    themes: z.array(z.string()).optional(),
+    uncertainty: z.string().optional(),
+    related: related.optional(),
+
+    type: z.literal("article"),
+
+    body: z.string(),
+
+    structure: z
+      .object({
+        context: z.string().optional(),
+        pressureBuildUp: z.string().optional(),
+        catalyst: z.string().optional(),
+        humanExperience: z.string().optional(),
+        consequences: z.string().optional(),
+        modernEchoes: z.string().optional(),
+      })
+      .optional(),
+
+    entities: z
+      .object({
+        events: z.array(z.string()).optional(),
+        people: z.array(z.string()).optional(),
+        eras: z.array(z.string()).optional(),
+        animals: z.array(z.string()).optional(),
+        places: z.array(z.string()).optional(),
+      })
+      .optional(),
+  }),
+});
+
+export const collections = {
+  eras,
+  events,
+  people,
+  animals,
+  places,
+  articles,
+};
+

@@ -1,0 +1,64 @@
+---
+/**
+ * @component Kicker
+ * @layer atoms
+ *
+ * Eyebrow / kicker text — appears above headings to provide
+ * category or section context. Uppercase, spaced, bronze.
+ *
+ * @prop {string} text - The kicker text
+ * @prop {'default' | 'muted' | 'accent'} [tone='default']
+ * @prop {boolean} [ruled=false] - Prepend a short horizontal rule
+ */
+
+export interface Props {
+  text: string;
+  tone?: 'default' | 'muted' | 'accent';
+  ruled?: boolean;
+  class?: string;
+}
+
+const {
+  text,
+  tone = 'default',
+  ruled = false,
+  class: className,
+} = Astro.props;
+---
+
+<p class={`kicker kicker--${tone} ${ruled ? 'kicker--ruled' : ''} ${className ?? ''}`}>
+  {ruled && <span class="kicker__rule" aria-hidden="true"></span>}
+  {text}
+</p>
+
+<style>
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--primitive-space-3);
+    font-family: var(--font-body);
+    font-size: var(--kicker-size);
+    font-weight: 500;
+    letter-spacing: var(--kicker-track);
+    text-transform: uppercase;
+    color: var(--kicker-color);
+    line-height: 1;
+  }
+
+  .kicker--muted {
+    color: var(--text-muted);
+  }
+
+  .kicker--accent {
+    color: var(--accent-bright);
+  }
+
+  .kicker__rule {
+    display: inline-block;
+    width: 2rem;
+    height: 1px;
+    background-color: var(--kicker-color);
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+</style>

@@ -1,0 +1,151 @@
+---
+/**
+ * @component FeaturedGrid
+ * @layer organisms
+ *
+ * Editorial article grid with asymmetric layout.
+ * One featured (large) card + up to 4 supporting cards.
+ *
+ * Layout mirrors a documentary table of contents —
+ * assembled, not dumped. See spec: DESIGN.md / Grid System.
+ *
+ * Composes: SectionHeader (molecule), ArticleCard (molecule).
+ *
+ * @prop {Article[]} articles - Array of articles to display
+ * @prop {string} [kicker]
+ * @prop {string} [heading]
+ * @prop {string} [ctaLabel]
+ * @prop {string} [ctaHref]
+ */
+
+import SectionHeader from './SectionHeader.astro';
+import ArticleCard from '../articles/ArticleCard.astro';
+
+/** @type Article data shape */
+export interface Article {
+  title: string;
+  href: string;
+  excerpt?: string;
+  era?: string;
+  themes?: string[];
+  date?: string;
+  readTime?: string;
+  imageUrl?: string;
+}
+
+export interface Props {
+  articles: Article[];
+  kicker?: string;
+  heading?: string;
+  lead?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+const {
+  articles,
+  kicker = 'Featured',
+  heading = 'Recent Explorations',
+  lead,
+  ctaLabel,
+  ctaHref,
+} = Astro.props;
+
+const [featured, ...rest] = articles;
+---
+
+<section class="featured-grid section" data-mood="dark">
+  <div class="container">
+    <SectionHeader
+      kicker={kicker}
+      heading={heading}
+      lead={lead}
+      ctaLabel={ctaLabel}
+      ctaHref={ctaHref}
+      class="featured-grid__header"
+    />
+
+    <div class="featured-grid__layout">
+      <!-- Featured card (large) -->
+      {featured && (
+        <div class="featured-grid__primary">
+          <ArticleCard
+            {...featured}
+            variant="featured"
+            class="animate-fade-up"
+          />
+        </div>
+      )}
+
+      <!-- Supporting cards -->
+      {rest.length > 0 && (
+        <div class="featured-grid__secondary stagger">
+          {rest.slice(0, 4).map((article) => (
+            <ArticleCard
+              {...article}
+              variant="default"
+              class="animate-fade-up"
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .featured-grid {
+    background-color: var(--section-bg);
+  }
+
+  .featured-grid__header {
+    margin-bottom: var(--primitive-space-12);
+  }
+
+  /* Asymmetric two-column layout */
+  .featured-grid__layout {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--primitive-space-6);
+    align-items: start;
+  }
+
+  /* Featured column */
+  .featured-grid__primary {
+    /* spans full height */
+  }
+
+  .featured-grid__primary .article-card {
+    height: 100%;
+  }
+
+  /* Secondary column — 2-up grid */
+  .featured-grid__secondary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--primitive-space-4);
+  }
+
+  /* When fewer than 3 supporting articles — stack them */
+  .featured-grid__secondary:has(:nth-child(1):last-child),
+  .featured-grid__secondary:has(:nth-child(2):last-child) {
+    grid-template-columns: 1fr;
+  }
+
+  /* Mobile: stack everything */
+  @media (max-width: 900px) {
+    .featured-grid__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .featured-grid__secondary {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .featured-grid__secondary {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

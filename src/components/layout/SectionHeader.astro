@@ -1,0 +1,126 @@
+---
+/**
+ * @component SectionHeader
+ * @layer molecules
+ *
+ * Reusable section heading group: kicker + headline + optional
+ * lead text + optional CTA. Provides consistent vertical rhythm
+ * across all page sections.
+ *
+ * Composes: Kicker (atom), Button (atom).
+ *
+ * @prop {string} [kicker] - Eyebrow label
+ * @prop {string} heading - Main heading text
+ * @prop {string} [lead] - Optional lead/subheading paragraph
+ * @prop {string} [ctaLabel] - Optional CTA button label
+ * @prop {string} [ctaHref] - CTA destination
+ * @prop {'left' | 'center'} [align='left']
+ * @prop {'h2' | 'h3'} [headingLevel='h2']
+ */
+
+import Kicker from '../atoms/Kicker.astro';
+import Button from '../atoms/Button.astro';
+
+export interface Props {
+  kicker?: string;
+  heading: string;
+  lead?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  align?: 'left' | 'center';
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+}
+
+const {
+  kicker,
+  heading,
+  lead,
+  ctaLabel,
+  ctaHref,
+  align = 'left',
+  headingLevel: HeadingTag = 'h2',
+  class: className,
+} = Astro.props;
+---
+
+<header class={`section-header section-header--${align} ${className ?? ''}`}>
+  {kicker && (
+    <Kicker text={kicker} ruled={align === 'left'} class="section-header__kicker" />
+  )}
+
+  <HeadingTag class="section-header__heading">
+    {heading}
+  </HeadingTag>
+
+  {lead && (
+    <p class="section-header__lead">{lead}</p>
+  )}
+
+  {ctaLabel && ctaHref && (
+    <Button
+      variant="text"
+      href={ctaHref}
+      class="section-header__cta"
+    >
+      {ctaLabel} →
+    </Button>
+  )}
+</header>
+
+<style>
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-4);
+  }
+
+  .section-header--center {
+    align-items: center;
+    text-align: center;
+  }
+
+  .section-header__kicker {
+    /* inherits from Kicker atom */
+  }
+
+  .section-header__heading {
+    font-family: var(--font-display);
+    font-size: var(--text-size-h2);
+    font-weight: 400;
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--text-primary);
+    max-width: 18ch;
+  }
+
+  .section-header--center .section-header__heading {
+    max-width: 22ch;
+  }
+
+  .section-header__lead {
+    font-size: var(--text-size-lead);
+    color: var(--text-secondary);
+    line-height: var(--leading-body);
+    max-width: 54ch;
+    margin: 0;
+  }
+
+  .section-header__cta {
+    margin-top: var(--primitive-space-2);
+    font-size: var(--text-size-small);
+    letter-spacing: var(--tracking-tag);
+    color: var(--text-accent);
+  }
+
+  .section-header__cta:hover {
+    color: var(--accent-bright);
+  }
+
+  /* Responsive scale-down */
+  @media (max-width: 768px) {
+    .section-header__heading {
+      font-size: var(--text-size-h3);
+    }
+  }
+</style>

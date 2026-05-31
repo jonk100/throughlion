@@ -1,0 +1,138 @@
+--- File: index.astro ---
+---
+/**
+ * @page Homepage
+ * @route /
+ *
+ * The Throughlion homepage. Sections:
+ * 1. HeroSection — cinematic first impression, temporal scale
+ * 2. FeaturedGrid — editorial article grid
+ * 3. ThemeExplorer — thematic discovery navigation
+ * 4. TimelineRail — chronological preview
+ * 5. ManifestoStrip — brief philosophical statement
+ *
+ * The first impression should feel like a documentary
+ * unfolding — see spec: UX_PRINCIPALS.md / First Impression Principle.
+ */
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSection from '../components/layout/HeroSection.astro';
+import FeaturedGrid from '../components/layout/FeaturedGrid.astro';
+import ThemeExplorer from '../components/layout/ThemeExplorer.astro';
+import TimelineRail from '../components/layout/TimelineRail.astro';
+import Divider from '../components/atoms/Divider.astro';
+
+import { homeArticles, homeThemes, homeTimeline } from '../data/sampleData';
+---
+
+<BaseLayout
+  title="Throughlion"
+  description="History as interconnected human system. Explore civilization through ordinary lives, systemic pressure, and the forces that shaped the past."
+  fullBleed={true}
+>
+  <!-- 1. Hero — cinematic first impression -->
+  <HeroSection
+    kicker="History as living system"
+    heading="Civilization is not a sequence of events. It is a system of lives."
+    subheading="Throughlion explores history through ordinary people, structural forces, and the interconnected pressures that shaped how the past was actually lived."
+    ctaPrimaryLabel="Begin Exploring"
+    ctaPrimaryHref="/explore"
+    ctaSecondaryLabel="View Timelines"
+    ctaSecondaryHref="/timelines"
+  />
+
+  <!-- 2. Featured articles -->
+  <FeaturedGrid
+    articles={homeArticles}
+    kicker="Recent Explorations"
+    heading="What shaped the world"
+    lead="Articles that center lived experience, systemic pressure, and the forces ordinary people could not see."
+    ctaLabel="All Articles"
+    ctaHref="/articles"
+  />
+
+  <!-- 3. Thematic navigation -->
+  <ThemeExplorer
+    themes={homeThemes}
+    kicker="Navigate by Theme"
+    heading="Themes of Civilization"
+    lead="History is not a list of events — it is a set of recurring pressures, patterns, and human conditions."
+  />
+
+  <!-- 4. Timeline preview -->
+  <TimelineRail
+    entries={homeTimeline}
+    kicker="Chronology"
+    heading="Through Time"
+    lead="A selection of moments — not isolated points, but nodes in a larger system."
+  />
+
+  <!-- 5. Manifesto strip — philosophical closing statement -->
+  <section class="manifesto section section-border-top" data-mood="dark">
+    <div class="container">
+      <div class="manifesto__inner">
+        <Divider variant="ornament" width="narrow" class="manifesto__divider" />
+
+        <blockquote class="manifesto__quote">
+          <p class="manifesto__text">
+            History is not distant mythology or disposable content.
+            It is lived human reality — full of fear, love, confusion, systems,
+            beauty, violence, animals, ambition, routine, catastrophe, hope,
+            and ordinary existence.
+          </p>
+          <footer class="manifesto__attribution">
+            — Throughlion Editorial Principles
+          </footer>
+        </blockquote>
+
+        <Divider variant="ornament" width="narrow" class="manifesto__divider" />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ─── Manifesto Strip ──────────────────────────────────────── */
+  .manifesto {
+    background-color: var(--section-bg);
+  }
+
+  .manifesto__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--primitive-space-10);
+    padding-block: var(--primitive-space-8);
+  }
+
+  .manifesto__quote {
+    max-width: 48rem;
+    text-align: center;
+    border: none;
+    padding: 0;
+  }
+
+  .manifesto__text {
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-size-lead), 2.2vw, var(--text-size-h3));
+    font-weight: 300;
+    font-style: italic;
+    color: var(--text-secondary);
+    line-height: var(--leading-prose);
+    letter-spacing: var(--tracking-heading);
+    margin: 0 0 var(--primitive-space-6);
+  }
+
+  .manifesto__attribution {
+    font-family: var(--font-body);
+    font-size: var(--text-size-small);
+    color: var(--text-muted);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .manifesto__divider {
+    margin: 0;
+  }
+</style>
+

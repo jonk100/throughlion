@@ -1,0 +1,144 @@
+---
+/**
+ * @component LionMark
+ * @layer atoms
+ *
+ * The Throughlion symbolic lion mark. Rendered as inline SVG
+ * so color inherits from CSS custom properties.
+ *
+ * The lion is a symbolic witness — timeless, restrained,
+ * archival. Not a mascot. See spec: BRAND.md / The Lion Symbol.
+ *
+ * @prop {number} [size=32] - Width/height in pixels
+ * @prop {string} [color] - CSS color value; defaults to currentColor
+ * @prop {'mark' | 'wordmark'} [variant='mark'] - Display variant
+ */
+
+export interface Props {
+  size?: number;
+  color?: string;
+  variant?: 'mark' | 'wordmark';
+  class?: string;
+}
+
+const {
+  size = 32,
+  color = 'currentColor',
+  variant = 'mark',
+  class: className,
+} = Astro.props;
+---
+
+{variant === 'mark' && (
+  <svg
+    class={`lion-mark ${className ?? ''}`}
+    width={size}
+    height={size}
+    viewBox="0 0 48 48"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+    role="img"
+  >
+    <!-- Geometric lion head — emblematic, carved feeling -->
+    <!-- Outer frame -->
+    <rect x="2" y="2" width="44" height="44" rx="2" stroke={color} stroke-width="1" fill="none" opacity="0.3"/>
+    <!-- Mane arc -->
+    <path
+      d="M24 8 C16 8 10 14 10 22 C10 26 12 30 15 32"
+      stroke={color}
+      stroke-width="1.2"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <path
+      d="M24 8 C32 8 38 14 38 22 C38 26 36 30 33 32"
+      stroke={color}
+      stroke-width="1.2"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <!-- Head shape -->
+    <path
+      d="M15 32 C15 38 19 42 24 42 C29 42 33 38 33 32 C33 27 29 24 24 24 C19 24 15 27 15 32Z"
+      stroke={color}
+      stroke-width="1.2"
+      fill="none"
+    />
+    <!-- Crown / brow line -->
+    <path
+      d="M18 28 L24 25 L30 28"
+      stroke={color}
+      stroke-width="1"
+      fill="none"
+      stroke-linecap="round"
+    />
+    <!-- Eyes -->
+    <circle cx="20.5" cy="31" r="1.2" fill={color}/>
+    <circle cx="27.5" cy="31" r="1.2" fill={color}/>
+    <!-- Nose bridge -->
+    <line x1="24" y1="33" x2="24" y2="36" stroke={color} stroke-width="0.8" stroke-linecap="round" opacity="0.6"/>
+    <!-- Mouth -->
+    <path d="M21.5 37 Q24 39 26.5 37" stroke={color} stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.6"/>
+    <!-- Mane texture lines -->
+    <path d="M13 20 Q12 17 14 15" stroke={color} stroke-width="0.7" fill="none" stroke-linecap="round" opacity="0.4"/>
+    <path d="M35 20 Q36 17 34 15" stroke={color} stroke-width="0.7" fill="none" stroke-linecap="round" opacity="0.4"/>
+    <path d="M11 24 Q9 21 11 18" stroke={color} stroke-width="0.7" fill="none" stroke-linecap="round" opacity="0.4"/>
+    <path d="M37 24 Q39 21 37 18" stroke={color} stroke-width="0.7" fill="none" stroke-linecap="round" opacity="0.4"/>
+    <!-- Top crown accents -->
+    <path d="M20 9 L22 6 L24 8" stroke={color} stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.5"/>
+    <path d="M28 9 L26 6 L24 8" stroke={color} stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.5"/>
+  </svg>
+)}
+
+{variant === 'wordmark' && (
+  <span class={`lion-wordmark ${className ?? ''}`}>
+    <svg
+      class="lion-wordmark__mark"
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="44" height="44" rx="2" stroke={color} stroke-width="1" fill="none" opacity="0.3"/>
+      <path d="M24 8 C16 8 10 14 10 22 C10 26 12 30 15 32" stroke={color} stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M24 8 C32 8 38 14 38 22 C38 26 36 30 33 32" stroke={color} stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M15 32 C15 38 19 42 24 42 C29 42 33 38 33 32 C33 27 29 24 24 24 C19 24 15 27 15 32Z" stroke={color} stroke-width="1.2" fill="none"/>
+      <path d="M18 28 L24 25 L30 28" stroke={color} stroke-width="1" fill="none" stroke-linecap="round"/>
+      <circle cx="20.5" cy="31" r="1.2" fill={color}/>
+      <circle cx="27.5" cy="31" r="1.2" fill={color}/>
+      <line x1="24" y1="33" x2="24" y2="36" stroke={color} stroke-width="0.8" stroke-linecap="round" opacity="0.6"/>
+      <path d="M21.5 37 Q24 39 26.5 37" stroke={color} stroke-width="0.8" fill="none" stroke-linecap="round" opacity="0.6"/>
+    </svg>
+    <span class="lion-wordmark__text">Throughlion</span>
+  </span>
+)}
+
+<style>
+  .lion-mark {
+    flex-shrink: 0;
+    color: var(--logo-mark-color, var(--accent-primary));
+  }
+
+  .lion-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--primitive-space-3);
+  }
+
+  .lion-wordmark__mark {
+    color: var(--logo-mark-color, var(--accent-primary));
+    flex-shrink: 0;
+  }
+
+  .lion-wordmark__text {
+    font-family: var(--font-display);
+    font-size: var(--nav-logo-size);
+    font-weight: 500;
+    letter-spacing: var(--primitive-tracking-wide);
+    color: var(--logo-text-color, var(--text-primary));
+    line-height: 1;
+  }
+</style>

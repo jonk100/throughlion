@@ -1,0 +1,86 @@
+---
+/**
+ * @layout BaseLayout
+ *
+ * Root layout for all Throughlion pages.
+ * Provides: meta tags, font loading, global CSS, SiteNav, SiteFooter.
+ *
+ * @prop {string} title - Page <title> (appended with " — Throughlion")
+ * @prop {string} [description] - Meta description
+ * @prop {string} [ogImage] - Open Graph image URL
+ * @prop {boolean} [fullBleed=false] - Remove nav height offset for hero pages
+ */
+
+import SiteNav from '../components/navigation/SiteNav.astro';
+import SiteFooter from './Footer.astro';
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  fullBleed?: boolean;
+}
+
+const {
+  title,
+  description = 'Throughlion — history as interconnected human system. Explore civilization through ordinary lives, systemic pressure, and the forces that shaped the past.',
+  ogImage = '/og-default.jpg',
+  fullBleed = false,
+} = Astro.props;
+
+const fullTitle = title === 'Throughlion'
+  ? title
+  : `${title} — Throughlion`;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="generator" content={Astro.generator} />
+
+  <!-- Primary meta -->
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:type" content="website" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+  <!-- Canonical -->
+  <link rel="canonical" href={Astro.url.href} />
+</head>
+
+<body class={fullBleed ? 'body--full-bleed' : ''}>
+  <SiteNav />
+
+  <main id="main-content" class={fullBleed ? '' : 'main-with-nav'} tabindex="-1">
+    <slot />
+  </main>
+
+  <SiteFooter />
+</body>
+</html>
+
+<style is:global>
+  /**
+   * Main content offset for fixed nav.
+   * Full-bleed pages (hero) handle their own offset internally.
+   */
+  .main-with-nav {
+    padding-top: var(--nav-height);
+  }
+</style>

@@ -1,0 +1,115 @@
+/**
+ * @layer tokens.semantic
+ * Layer 2 of 5: Semantic design tokens.
+ *
+ * Maps raw primitives to PURPOSE. These tokens carry contextual
+ * meaning (e.g. "what is a surface?" vs "what is #1a1a1a?").
+ *
+ * Naming: --[category]-[role][-modifier]
+ *
+ * Rules:
+ * - Never reference primitive values directly here
+ * - Never use these in components — use Layer 3 (component tokens)
+ * - Theme overrides happen at this layer
+ */
+
+:root {
+  /* ─── Surface Tokens ─────────────────────────────────────── */
+  --surface-base:       var(--primitive-charcoal-900);
+  --surface-raised:     var(--primitive-charcoal-800);
+  --surface-overlay:    var(--primitive-charcoal-750);
+  --surface-recessed:   var(--primitive-charcoal-950);
+  --surface-invert:     var(--primitive-ivory-800);
+  --surface-invert-dim: var(--primitive-ivory-900);
+
+  /* ─── Text Tokens ────────────────────────────────────────── */
+  --text-primary:    var(--primitive-ivory-800);
+  --text-secondary:  var(--primitive-stone-300);
+  --text-tertiary:   var(--primitive-stone-500);
+  --text-muted:      var(--primitive-stone-600);
+  --text-accent:     var(--primitive-bronze-400);
+  --text-invert:     var(--primitive-charcoal-900);
+
+  /* ─── Border Tokens ──────────────────────────────────────── */
+  --border-subtle:   var(--primitive-charcoal-600);
+  --border-muted:    var(--primitive-charcoal-500);
+  --border-standard: var(--primitive-stone-600);
+  --border-accent:   var(--primitive-bronze-600);
+  --border-strong:   var(--primitive-stone-400);
+
+  /* ─── Accent Tokens ──────────────────────────────────────── */
+  --accent-primary:   var(--primitive-bronze-500);
+  --accent-dim:       var(--primitive-bronze-700);
+  --accent-bright:    var(--primitive-bronze-300);
+  --accent-muted:     var(--primitive-bronze-100);
+
+  /* ─── Focus / Interactive State ──────────────────────────── */
+  --focus-ring:        var(--primitive-bronze-400);
+  --hover-overlay:     rgba(255, 255, 255, 0.04);
+  --active-overlay:    rgba(255, 255, 255, 0.08);
+
+  /* ─── Typography: Role ───────────────────────────────────── */
+  --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+  --font-body:    "IBM Plex Sans", "Source Sans 3", system-ui, sans-serif;
+  --font-mono:    "IBM Plex Mono", "Fira Code", monospace;
+
+  /* ─── Typography: Scale ──────────────────────────────────── */
+  --text-size-label:    var(--primitive-type-11);
+  --text-size-caption:  var(--primitive-type-12);
+  --text-size-meta:     var(--primitive-type-13);
+  --text-size-small:    var(--primitive-type-14);
+  --text-size-body:     var(--primitive-type-16);
+  --text-size-lead:     var(--primitive-type-18);
+  --text-size-subhead:  var(--primitive-type-20);
+  --text-size-h4:       var(--primitive-type-22);
+  --text-size-h3:       var(--primitive-type-28);
+  --text-size-h2:       var(--primitive-type-40);
+  --text-size-h1:       var(--primitive-type-56);
+  --text-size-display:  var(--primitive-type-80);
+  --text-size-hero:     var(--primitive-type-96);
+
+  /* ─── Typography: Rhythm ─────────────────────────────────── */
+  --leading-display: var(--primitive-leading-tight);
+  --leading-heading: var(--primitive-leading-snug);
+  --leading-body:    var(--primitive-leading-base);
+  --leading-prose:   var(--primitive-leading-loose);
+
+  --tracking-display: var(--primitive-tracking-tight);
+  --tracking-heading: var(--primitive-tracking-snug);
+  --tracking-body:    var(--primitive-tracking-base);
+  --tracking-label:   var(--primitive-tracking-widest);
+  --tracking-tag:     var(--primitive-tracking-wider);
+
+  /* ─── Layout ─────────────────────────────────────────────── */
+  --layout-max:      1440px;
+  --layout-text:     720px;
+  --layout-narrow:   560px;
+  --layout-gutter:   var(--primitive-space-8);
+  --layout-section:  var(--primitive-space-24);
+
+  /* ─── Motion: Semantic ───────────────────────────────────── */
+  --motion-appear:    var(--primitive-duration-deliberate) var(--primitive-ease-editorial);
+  --motion-fade:      var(--primitive-duration-slow) var(--primitive-ease-out);
+  --motion-reveal:    var(--primitive-duration-cinematic) var(--primitive-ease-cinematic);
+  --motion-ui:        var(--primitive-duration-base) var(--primitive-ease-inout);
+  --motion-hover:     var(--primitive-duration-fast) var(--primitive-ease-out);
+
+  /* ─── Elevation ──────────────────────────────────────────── */
+  --shadow-subtle:  0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-raised:  0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-overlay: 0 12px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* ─── Light surface override (for article/ivory backgrounds) ─ */
+[data-surface="light"] {
+  --surface-base:     var(--primitive-ivory-800);
+  --surface-raised:   var(--primitive-ivory-700);
+  --surface-overlay:  var(--primitive-ivory-600);
+  --surface-recessed: var(--primitive-ivory-900);
+  --text-primary:     var(--primitive-charcoal-900);
+  --text-secondary:   var(--primitive-charcoal-600);
+  --text-tertiary:    var(--primitive-stone-600);
+  --border-subtle:    var(--primitive-stone-200);
+  --border-muted:     var(--primitive-stone-300);
+  --border-standard:  var(--primitive-stone-400);
+}

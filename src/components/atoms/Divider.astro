@@ -1,0 +1,74 @@
+---
+/**
+ * @component Divider
+ * @layer atoms
+ *
+ * Horizontal rule divider. Supports standard, accented,
+ * and ornamental variants.
+ *
+ * @prop {'standard' | 'accent' | 'ornament'} [variant='standard']
+ * @prop {'full' | 'narrow' | 'text'} [width='full']
+ */
+
+export interface Props {
+  variant?: 'standard' | 'accent' | 'ornament';
+  width?: 'full' | 'narrow' | 'text';
+  class?: string;
+}
+
+const {
+  variant = 'standard',
+  width = 'full',
+  class: className,
+} = Astro.props;
+---
+
+{variant === 'ornament' ? (
+  <div class={`divider divider--ornament divider--${width} ${className ?? ''}`} aria-hidden="true">
+    <span class="divider__line"></span>
+    <span class="divider__glyph">◆</span>
+    <span class="divider__line"></span>
+  </div>
+) : (
+  <hr class={`divider divider--${variant} divider--${width} ${className ?? ''}`} />
+)}
+
+<style>
+  .divider {
+    border: none;
+    margin-block: var(--primitive-space-8);
+  }
+
+  hr.divider--standard {
+    border-top: 1px solid var(--divider-color);
+  }
+
+  hr.divider--accent {
+    border-top: 1px solid var(--divider-accent);
+  }
+
+  /* Width modifiers */
+  .divider--full   { width: 100%; }
+  .divider--narrow { width: 4rem; }
+  .divider--text   { max-width: var(--layout-text); }
+
+  /* Ornament variant */
+  .divider--ornament {
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-space-4);
+  }
+
+  .divider__line {
+    flex: 1;
+    height: 1px;
+    background-color: var(--divider-color);
+  }
+
+  .divider__glyph {
+    font-size: var(--text-size-caption);
+    color: var(--accent-primary);
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+</style>

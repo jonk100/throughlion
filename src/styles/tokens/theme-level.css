@@ -1,0 +1,79 @@
+/**
+ * @layer tokens.themes
+ * Layer 5 of 5: Theme tokens.
+ *
+ * Theme layers are activated by a [data-theme] attribute on the
+ * root element or a scoped ancestor. They re-map semantic tokens
+ * without touching primitive or component token structure.
+ *
+ * Available themes:
+ * - default (dark archival — applied by default)
+ * - reading (warm ivory for long-form article reading)
+ * - midnight (deepest charcoal for immersive hero moments)
+ */
+
+/* ─── Default Theme (dark archival) ─────────────────────────── */
+/* Applied via :root — see semantic.css */
+
+/* ─── Reading Theme (warm ivory, long-form article context) ─── */
+[data-theme="reading"] {
+  --surface-base:       var(--primitive-ivory-800);
+  --surface-raised:     var(--primitive-ivory-700);
+  --surface-overlay:    var(--primitive-ivory-600);
+  --surface-recessed:   var(--primitive-ivory-900);
+
+  --text-primary:    var(--primitive-charcoal-900);
+  --text-secondary:  var(--primitive-charcoal-600);
+  --text-tertiary:   var(--primitive-stone-500);
+  --text-muted:      var(--primitive-stone-400);
+  --text-accent:     var(--primitive-bronze-600);
+
+  --border-subtle:   var(--primitive-stone-100);
+  --border-muted:    var(--primitive-stone-200);
+  --border-standard: var(--primitive-stone-300);
+  --border-accent:   var(--primitive-bronze-500);
+
+  --accent-primary:  var(--primitive-bronze-600);
+  --accent-dim:      var(--primitive-bronze-200);
+  --accent-bright:   var(--primitive-bronze-700);
+
+  --hover-overlay:   rgba(0, 0, 0, 0.04);
+  --active-overlay:  rgba(0, 0, 0, 0.08);
+
+  --shadow-subtle:   0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-raised:   0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-overlay:  0 12px 48px rgba(0, 0, 0, 0.18);
+}
+
+/* ─── Midnight Theme (ultra-dark for hero/cinematic moments) ─── */
+[data-theme="midnight"] {
+  --surface-base:       var(--primitive-charcoal-950);
+  --surface-raised:     var(--primitive-charcoal-900);
+  --surface-overlay:    var(--primitive-charcoal-850);
+  --surface-recessed:   #080808;
+
+  --text-primary:    var(--primitive-ivory-700);
+  --text-secondary:  var(--primitive-stone-300);
+  --text-tertiary:   var(--primitive-stone-500);
+
+  --border-subtle:   rgba(255, 255, 255, 0.05);
+  --border-muted:    rgba(255, 255, 255, 0.08);
+  --border-standard: rgba(255, 255, 255, 0.12);
+
+  --accent-primary:  var(--primitive-bronze-500);
+  --accent-dim:      var(--primitive-bronze-700);
+}
+
+/* ─── Reduced Motion Overrides ───────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-appear:    0ms linear;
+    --motion-fade:      0ms linear;
+    --motion-reveal:    0ms linear;
+    --motion-ui:        0ms linear;
+    --motion-hover:     0ms linear;
+    --primitive-duration-cinematic: 0ms;
+    --primitive-duration-deliberate: 0ms;
+    --primitive-duration-epic: 0ms;
+  }
+}

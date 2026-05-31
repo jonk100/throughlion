@@ -1,0 +1,51 @@
+---
+/**
+ * @component TimelineDot
+ * @layer atoms
+ *
+ * The atomic point marker on a timeline rail.
+ * Can be active (filled bronze) or passive (outlined).
+ *
+ * @prop {boolean} [active=false] - Whether this point is the active/current one
+ * @prop {'sm' | 'md' | 'lg'} [size='md']
+ */
+
+export interface Props {
+  active?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const {
+  active = false,
+  size = 'md',
+  class: className,
+} = Astro.props;
+---
+
+<span
+  class={`timeline-dot timeline-dot--${size} ${active ? 'timeline-dot--active' : ''} ${className ?? ''}`}
+  aria-hidden="true"
+></span>
+
+<style>
+  .timeline-dot {
+    display: inline-block;
+    border-radius: var(--primitive-radius-full);
+    border: 1px solid var(--timeline-dot-color);
+    background-color: var(--timeline-dot-bg);
+    flex-shrink: 0;
+    transition: background-color var(--motion-hover), transform var(--motion-hover);
+  }
+
+  /* Size scale */
+  .timeline-dot--sm { width: 5px;  height: 5px; }
+  .timeline-dot--md { width: 8px;  height: 8px; }
+  .timeline-dot--lg { width: 12px; height: 12px; }
+
+  /* Active state */
+  .timeline-dot--active {
+    background-color: var(--timeline-dot-color);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--timeline-dot-color) 20%, transparent);
+  }
+</style>

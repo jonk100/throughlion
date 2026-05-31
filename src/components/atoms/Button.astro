@@ -1,0 +1,122 @@
+---
+/**
+ * @component Button
+ * @layer atoms
+ *
+ * Interaction trigger. Restrained and typography-first —
+ * UI is secondary to content per the design spec.
+ *
+ * @prop {'primary' | 'ghost' | 'text'} [variant='primary']
+ * @prop {'sm' | 'md' | 'lg'} [size='md']
+ * @prop {string} [href] - If provided, renders as <a>
+ * @prop {string} [type] - Button type attribute
+ * @prop {boolean} [disabled=false]
+ */
+
+export interface Props {
+  variant?: 'primary' | 'ghost' | 'text';
+  size?: 'sm' | 'md' | 'lg';
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  class?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  href,
+  type = 'button',
+  disabled = false,
+  class: className,
+} = Astro.props;
+
+const Element = href ? 'a' : 'button';
+---
+
+<Element
+  class={`btn btn--${variant} btn--${size} ${className ?? ''}`}
+  href={href}
+  type={!href ? type : undefined}
+  disabled={!href && disabled}
+  aria-disabled={href && disabled ? 'true' : undefined}
+>
+  <slot />
+</Element>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--primitive-space-2);
+    font-family: var(--font-body);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-radius: var(--primitive-radius-sm);
+    transition:
+      background-color var(--motion-hover),
+      color var(--motion-hover),
+      border-color var(--motion-hover);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* Size scale */
+  .btn--sm {
+    font-size: var(--text-size-label);
+    padding: var(--primitive-space-2) var(--primitive-space-4);
+  }
+  .btn--md {
+    font-size: var(--text-size-meta);
+    padding: var(--primitive-space-3) var(--primitive-space-6);
+  }
+  .btn--lg {
+    font-size: var(--text-size-small);
+    padding: var(--primitive-space-4) var(--primitive-space-8);
+  }
+
+  /* Primary variant — outlined bronze */
+  .btn--primary {
+    background: var(--btn-primary-bg);
+    border-color: var(--btn-primary-border);
+    color: var(--btn-primary-text);
+  }
+  .btn--primary:hover {
+    background: var(--btn-primary-bg-hover);
+    color: var(--btn-primary-text-hover);
+  }
+
+  /* Ghost variant — low-key */
+  .btn--ghost {
+    background: transparent;
+    border-color: var(--border-subtle);
+    color: var(--btn-ghost-text);
+  }
+  .btn--ghost:hover {
+    border-color: var(--border-standard);
+    color: var(--btn-ghost-text-hover);
+  }
+
+  /* Text variant — no border */
+  .btn--text {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-secondary);
+    padding-inline: 0;
+    letter-spacing: var(--tracking-wide);
+  }
+  .btn--text:hover {
+    color: var(--text-primary);
+  }
+</style>

@@ -1,0 +1,240 @@
+--- File: Footer.astro ---
+---
+/**
+ * @component SiteFooter
+ * @layer organisms
+ *
+ * Site footer. Restrained, minimal — a quiet close to the page.
+ * Echoes the editorial publication tone with the lion mark.
+ *
+ * Composes: LionMark (atom), Divider (atom).
+ */
+
+import LionMark from '@/components/atoms/LionMark.astro';
+import Divider from '@/components/atoms/Divider.astro';
+
+const currentYear = new Date().getFullYear();
+
+const footerLinks = [
+  { label: 'About',       href: '/about' },
+  { label: 'Methodology', href: '/methodology' },
+  { label: 'Themes',      href: '/themes' },
+  { label: 'Timelines',   href: '/timelines' },
+];
+---
+
+<footer class="site-footer" aria-label="Site footer">
+  <Divider variant="standard" />
+
+  <div class="site-footer__inner container">
+    <!-- Logo + tagline -->
+    <div class="site-footer__brand">
+      <LionMark variant="wordmark" size={20} />
+      <p class="site-footer__tagline">
+        History as interconnected human system.
+      </p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="site-footer__nav" aria-label="Footer navigation">
+      <ul class="site-footer__links" role="list">
+        {footerLinks.map(link => (
+          <li>
+            <a class="site-footer__link" href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Copyright bar -->
+  <div class="site-footer__copyright container">
+    <p class="site-footer__copyright-text">
+      © {currentYear} Throughlion. History as living system.
+    </p>
+    <p class="site-footer__copyright-note">
+      No event exists in isolation.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--primitive-space-12);
+    background-color: var(--surface-base);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--primitive-space-12);
+    padding-block: var(--primitive-space-8);
+  }
+
+  /* Brand block */
+  .site-footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-3);
+  }
+
+  .site-footer__tagline {
+    font-size: var(--text-size-small);
+    color: var(--text-muted);
+    line-height: var(--leading-body);
+    max-width: 24ch;
+    margin: 0;
+    font-style: italic;
+    font-family: var(--font-display);
+  }
+
+  /* Footer nav */
+  .site-footer__links {
+    display: flex;
+    gap: var(--primitive-space-6);
+    flex-wrap: wrap;
+  }
+
+  .site-footer__link {
+    font-family: var(--font-body);
+    font-size: var(--text-size-small);
+    font-weight: 400;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    text-decoration: none;
+    transition: color var(--motion-hover);
+  }
+
+  .site-footer__link:hover {
+    color: var(--text-secondary);
+  }
+
+  /* Copyright bar */
+  .site-footer__copyright {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--primitive-space-6);
+    border-top: 1px solid var(--border-subtle);
+    gap: var(--primitive-space-8);
+    flex-wrap: wrap;
+  }
+
+  .site-footer__copyright-text,
+  .site-footer__copyright-note {
+    font-size: var(--text-size-label);
+    color: var(--text-muted);
+    margin: 0;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .site-footer__copyright-note {
+    font-style: italic;
+    font-family: var(--font-display);
+    opacity: 0.6;
+  }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .site-footer__inner {
+      flex-direction: column;
+    }
+
+    .site-footer__copyright {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--primitive-space-2);
+    }
+  }
+</style>
+
+--- File: BaseLayout.astro ---
+---
+/**
+ * @layout BaseLayout
+ *
+ * Root layout for all Throughlion pages.
+ * Provides: meta tags, font loading, global CSS, SiteNav, SiteFooter.
+ *
+ * @prop {string} title - Page <title> (appended with " — Throughlion")
+ * @prop {string} [description] - Meta description
+ * @prop {string} [ogImage] - Open Graph image URL
+ * @prop {boolean} [fullBleed=false] - Remove nav height offset for hero pages
+ */
+
+import SiteNav from '../components/navigation/SiteNav.astro';
+import SiteFooter from './Footer.astro';
+import '../styles/global.css';
+
+export interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  fullBleed?: boolean;
+}
+
+const {
+  title,
+  description = 'Throughlion — history as interconnected human system. Explore civilization through ordinary lives, systemic pressure, and the forces that shaped the past.',
+  ogImage = '/og-default.jpg',
+  fullBleed = false,
+} = Astro.props;
+
+const fullTitle = title === 'Throughlion'
+  ? title
+  : `${title} — Throughlion`;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="generator" content={Astro.generator} />
+
+  <!-- Primary meta -->
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:type" content="website" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={fullTitle} />
+  <meta name="twitter:description" content={description} />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+
+  <!-- Canonical -->
+  <link rel="canonical" href={Astro.url.href} />
+</head>
+
+<body class={fullBleed ? 'body--full-bleed' : ''}>
+  <SiteNav />
+
+  <main id="main-content" class={fullBleed ? '' : 'main-with-nav'} tabindex="-1">
+    <slot />
+  </main>
+
+  <SiteFooter />
+</body>
+</html>
+
+<style is:global>
+  /**
+   * Main content offset for fixed nav.
+   * Full-bleed pages (hero) handle their own offset internally.
+   */
+  .main-with-nav {
+    padding-top: var(--nav-height);
+  }
+</style>
+

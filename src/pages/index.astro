@@ -1,17 +1,157 @@
 ---
+/**
+ * @page Homepage
+ * @route /
+ * Dynamically populates sections using Astro Content Collections.
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSection from '../components/layout/HeroSection.astro';
+import FeaturedGrid from '../components/layout/FeaturedGrid.astro';
+import ThemeExplorer from '../components/layout/ThemeExplorer.astro';
+import TimelineRail from '../components/layout/TimelineRail.astro';
+import Divider from '../components/atoms/Divider.astro';
 
+import type { TimelineEntry } from '../components/layout/TimelineRail.astro';
+import { homeThemes } from '../data/sampleData';
+
+// 1. Fetch Collections
+const allArticles = await getCollection('articles');
+const allEvents = await getCollection('events');
+const allPeople = await getCollection('people');
+const allEras = await getCollection('eras');
+
+// 2. Map Featured Content
+// Resolve error 2304 (find name 'e') and 2339 (slug property)
+const featuredContent = [
+  ...allArticles,
+  ...allEvents.filter(ev => (ev.data as any).featured),
+  ...allPeople.filter(p => (p.data as any).featured)
+].map(entry => {
+  let displayDate = "";
+
+  // Narrowing types to handle different date schemas
+  if (entry.collection === 'events') {
+    const d = entry.data.date;
+    displayDate = typeof d === 'object' ? d.label : d;
+  } else if (entry.collection === 'people') {
+    const l = entry.data.lifespan;
+    displayDate = l ? `${l.birth || ''}–${l.death || ''}` : "";
+  }
+
+  return {
+    title: entry.data.title,
+    // Fix: Access slug from entry.data.slug
+    href: `/${entry.collection}/${entry.data.slug}`,
+    excerpt: entry.data.summary || "",
+    date: displayDate,
+    themes: entry.data.themes?.slice(0, 2),
+  };
+}).slice(0, 5);
+
+// 3. Map Timeline Entries
+// Resolve error 1003 (Identifier expected) and 2339 (slug property)
+const timelineEntries: TimelineEntry[] = [
+  ...allEras.map(era => ({
+    year: typeof era.data.period === 'object' ? (era.data.period.start || era.data.period.label) : era.data.period,
+    title: era.data.title,
+    description: era.data.summary,
+    era: era.data.title,
+    type: 'era' as const,
+    href: `/eras/${era.data.slug}` // Fix: entry.data.slug
+  })),
+  ...allEvents.map(event => ({
+    year: typeof event.data.date === 'object' ? (event.data.date.start || event.data.date.label) : event.data.date,
+    title: event.data.title,
+    description: event.data.summary,
+    // Fix: access first element of the optional array
+    era: event.data.related?.eras?.[0] || "",
+    type: 'event' as const,
+    href: `/events/${event.data.slug}` // Fix: entry.data.slug
+  }))
+].sort((a, b) => (parseInt(a.year) || 0) - (parseInt(b.year) || 0));
+
+const themesData = homeThemes;
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Throughlion" fullBleed={true}>
+  <HeroSection
+    kicker="History as living system"
+    heading="Civilization is not a sequence of events. It is a system of lives."
+    subheading="Throughlion explores history through ordinary people, structural forces, and the interconnected pressures that shaped how the past was actually lived."
+    ctaPrimaryLabel="Begin Exploring"
+    ctaPrimaryHref="/explore"
+    ctaSecondaryLabel="View Timelines"
+    ctaSecondaryHref="/timelines"
+  />
+
+  <FeaturedGrid
+    articles={featuredContent}
+    kicker="Featured Explorations"
+    heading="What shaped the world"
+    lead="Dynamic entries that center lived experience and the forces ordinary people could not see."
+    ctaLabel="All Articles"
+    ctaHref="/articles"
+  />
+
+  <Divider variant="ornament" width="narrow" class="my-16" />
+
+  <ThemeExplorer
+    themes={themesData}
+    kicker="Navigate by Theme"
+    heading="Themes of Civilization"
+    lead="Navigate through recurring pressures, patterns, and human conditions."
+  />
+
+  <TimelineRail
+    entries={timelineEntries}
+    kicker="Chronology"
+    heading="Through Time"
+    lead="A selection of moments — not isolated points, but nodes in a larger system."
+  />
+</BaseLayout>
+
+<style>
+  /* ─── Manifesto Strip ──────────────────────────────────────── */
+  .manifesto {
+    background-color: var(--section-bg);
+  }
+
+  .manifesto__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--primitive-space-10);
+    padding-block: var(--primitive-space-8);
+  }
+
+  .manifesto__quote {
+    max-width: 48rem;
+    text-align: center;
+    border: none;
+    padding: 0;
+  }
+
+  .manifesto__text {
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-size-lead), 2.2vw, var(--text-size-h3));
+    font-weight: 300;
+    font-style: italic;
+    color: var(--text-secondary);
+    line-height: var(--leading-prose);
+    letter-spacing: var(--tracking-heading);
+    margin: 0 0 var(--primitive-space-6);
+  }
+
+  .manifesto__attribution {
+    font-family: var(--font-body);
+    font-size: var(--text-size-small);
+    color: var(--text-muted);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .manifesto__divider {
+    margin: 0;
+  }
+</style>

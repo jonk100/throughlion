@@ -1,0 +1,224 @@
+---
+/**
+ * @component ArticleCard
+ * @layer molecules
+ *
+ * Core content card for articles, essays, and historical entries.
+ * Composes: Tag (atom), MetaRow (molecule).
+ *
+ * Restrained hover — no lift/shadow theater, only typography
+ * and border treatment. UI is secondary to content.
+ *
+ * @prop {string} title - Article heading
+ * @prop {string} href - Link to article
+ * @prop {string} [excerpt] - Short summary (≤ 2 sentences)
+ * @prop {string} [era] - Historical era label
+ * @prop {string[]} [themes] - Theme tags
+ * @prop {string} [date] - Publication or event date string
+ * @prop {string} [readTime] - Estimated read time
+ * @prop {string} [imageUrl] - Optional cover image URL
+ * @prop {string} [imageAlt] - Cover image alt text
+ * @prop {'default' | 'featured' | 'subtle'} [variant='default']
+ */
+
+import Tag from '../atoms/Tag.astro';
+import MetaRow from './MetaRow.astro';
+import type { MetaItem } from './MetaRow.astro';
+
+export interface Props {
+  title: string;
+  href: string;
+  excerpt?: string;
+  era?: string;
+  themes?: string[];
+  date?: string;
+  readTime?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  variant?: 'default' | 'featured' | 'subtle';
+  class?: string;
+}
+
+const {
+  title,
+  href,
+  excerpt,
+  era,
+  themes = [],
+  date,
+  readTime,
+  imageUrl,
+  imageAlt = '',
+  variant = 'default',
+  class: className,
+} = Astro.props;
+
+const metaItems: MetaItem[] = [
+  ...(date ? [{ label: date }] : []),
+  ...(readTime ? [{ label: readTime }] : []),
+].filter(Boolean);
+---
+
+<article
+  class={`article-card article-card--${variant} ${className ?? ''}`}
+  data-variant={`card-${variant}`}
+>
+  {imageUrl && (
+    <a href={href} class="article-card__image-wrap" tabindex="-1" aria-hidden="true">
+      <div class="article-card__image-frame">
+        <img
+          class="article-card__image"
+          src={imageUrl}
+          alt={imageAlt}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </a>
+  )}
+
+  <div class="article-card__body">
+    {(era || themes.length > 0) && (
+      <div class="article-card__tags">
+        {era && <Tag label={era} variant="era" size="sm" />}
+        {themes.slice(0, 2).map(theme => (
+          <Tag label={theme} variant="theme" size="sm" />
+        ))}
+      </div>
+    )}
+
+    <h3 class="article-card__title">
+      <a class="article-card__title-link" href={href}>
+        {title}
+      </a>
+    </h3>
+
+    {excerpt && (
+      <p class="article-card__excerpt">{excerpt}</p>
+    )}
+
+    {metaItems.length > 0 && (
+      <MetaRow items={metaItems} class="article-card__meta" />
+    )}
+  </div>
+</article>
+
+<style>
+  .article-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    transition:
+      background-color var(--motion-ui),
+      border-color var(--motion-ui);
+  }
+
+  .article-card:hover {
+    background-color: var(--card-bg-hover);
+    border-color: var(--card-border-hover);
+  }
+
+  /* Image */
+  .article-card__image-wrap {
+    display: block;
+    overflow: hidden;
+  }
+
+  .article-card__image-frame {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .article-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--motion-reveal);
+    filter: grayscale(20%) contrast(1.05);
+  }
+
+  .article-card:hover .article-card__image {
+    transform: scale(1.03);
+  }
+
+  /* Body */
+  .article-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-3);
+    padding: var(--primitive-space-6);
+    flex: 1;
+  }
+
+  /* Tags row */
+  .article-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--primitive-space-2);
+  }
+
+  /* Title */
+  .article-card__title {
+    font-family: var(--font-display);
+    font-size: var(--text-size-h4);
+    font-weight: 400;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--card-title-color);
+    margin: 0;
+  }
+
+  .article-card__title-link {
+    text-decoration: none;
+    color: inherit;
+    transition: color var(--motion-hover);
+  }
+
+  .article-card__title-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .article-card {
+    position: relative;
+  }
+
+  .article-card:hover .article-card__title-link {
+    color: var(--text-accent);
+  }
+
+  /* Excerpt */
+  .article-card__excerpt {
+    font-size: var(--text-size-small);
+    color: var(--card-excerpt-color);
+    line-height: var(--leading-body);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  /* Meta row */
+  .article-card__meta {
+    margin-top: auto;
+    padding-top: var(--primitive-space-2);
+  }
+
+  /* Featured variant — larger, prominent */
+  .article-card--featured .article-card__title {
+    font-size: var(--text-size-h3);
+  }
+
+  .article-card--featured .article-card__image-frame {
+    aspect-ratio: 3 / 2;
+  }
+
+  .article-card--featured .article-card__excerpt {
+    -webkit-line-clamp: 4;
+  }
+</style>

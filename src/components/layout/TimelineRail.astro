@@ -1,0 +1,164 @@
+---
+/**
+ * @component TimelineRail
+ * @layer organisms
+ *
+ * A chronological timeline section with sticky era navigation.
+ * Shows events across eras with a vertical rail.
+ *
+ * Emphasizes simultaneity and temporal layering per the
+ * design spec (Temporal Layering Principle, MOTION.md).
+ *
+ * Composes: SectionHeader (molecule), TimelineItem (molecule).
+ *
+ * @prop {TimelineEntry[]} entries - Sorted chronological entries
+ * @prop {string} [heading]
+ * @prop {string} [kicker]
+ */
+
+import SectionHeader from './SectionHeader.astro';
+import TimelineItem from '../time/TimelineItem.astro';
+
+/** @type A single entry in the timeline */
+export interface TimelineEntry {
+  year: string;
+  title: string;
+  description?: string;
+  era?: string;
+  type?: 'event' | 'era' | 'milestone';
+  href?: string;
+}
+
+export interface Props {
+  entries: TimelineEntry[];
+  heading?: string;
+  kicker?: string;
+  lead?: string;
+}
+
+const {
+  entries,
+  heading = 'Through Time',
+  kicker = 'Chronology',
+  lead,
+} = Astro.props;
+
+// Group entries by era for the sticky nav
+const eras = [...new Set(entries.map(e => e.era).filter(Boolean))];
+---
+
+<section class="timeline-rail section section-border-top" data-mood="mid">
+  <div class="container">
+    <SectionHeader
+      kicker={kicker}
+      heading={heading}
+      lead={lead}
+      class="timeline-rail__header"
+    />
+
+    <div class="timeline-rail__layout">
+      <!-- Sticky era navigation sidebar -->
+      {eras.length > 1 && (
+        <aside class="timeline-rail__era-nav" aria-label="Navigate by era">
+          <p class="timeline-rail__era-nav-label">Eras</p>
+          <ul role="list">
+            {eras.map((era) => (
+              <li>
+                <a
+                  class="timeline-rail__era-link"
+                  href={`#era-${era?.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  {era}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+
+      <!-- Timeline entries -->
+      <div class="timeline-rail__entries">
+        {entries.map((entry, i) => (
+          <TimelineItem
+            year={entry.year}
+            title={entry.title}
+            description={entry.description}
+            era={entry.era}
+            type={entry.type}
+            href={entry.href}
+            id={entry.type === 'era' ? `era-${entry.era?.toLowerCase().replace(/\s+/g, '-')}` : undefined}
+          />
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline-rail {
+    background-color: var(--section-bg);
+  }
+
+  .timeline-rail__header {
+    margin-bottom: var(--primitive-space-12);
+    max-width: 44rem;
+  }
+
+  .timeline-rail__layout {
+    display: grid;
+    grid-template-columns: 12rem 1fr;
+    gap: var(--primitive-space-12);
+    align-items: start;
+  }
+
+  /* Sticky era nav sidebar */
+  .timeline-rail__era-nav {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--primitive-space-8));
+  }
+
+  .timeline-rail__era-nav-label {
+    font-family: var(--font-body);
+    font-size: var(--text-size-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: var(--primitive-space-4);
+  }
+
+  .timeline-rail__era-nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-3);
+    border-left: 1px solid var(--timeline-rail-color);
+    padding-left: var(--primitive-space-4);
+  }
+
+  .timeline-rail__era-link {
+    font-size: var(--text-size-small);
+    color: var(--text-tertiary);
+    text-decoration: none;
+    transition: color var(--motion-hover);
+    line-height: 1.2;
+  }
+
+  .timeline-rail__era-link:hover {
+    color: var(--text-accent);
+  }
+
+  /* Timeline entries */
+  .timeline-rail__entries {
+    /* Just stacks TimelineItem components */
+  }
+
+  /* Mobile: hide sidebar, full width entries */
+  @media (max-width: 768px) {
+    .timeline-rail__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .timeline-rail__era-nav {
+      display: none;
+    }
+  }
+</style>

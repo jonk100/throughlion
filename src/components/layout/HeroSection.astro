@@ -1,0 +1,379 @@
+---
+/**
+ * @component HeroSection
+ * @layer organisms
+ *
+ * Cinematic homepage hero. Full-viewport, atmospheric.
+ *
+ * The first impression should feel like a documentary
+ * unfolding — temporal scale, quiet gravity, immersive.
+ * See spec: UX_PRINCIPALS.md / First Impression Principle.
+ *
+ * Composes: Kicker (atom), Button (atom).
+ *
+ * @prop {string} [kicker='A History Platform']
+ * @prop {string} heading - Main hero heading
+ * @prop {string} [subheading] - Supporting paragraph
+ * @prop {string} [ctaPrimaryLabel]
+ * @prop {string} [ctaPrimaryHref]
+ * @prop {string} [ctaSecondaryLabel]
+ * @prop {string} [ctaSecondaryHref]
+ */
+
+import Kicker from '../atoms/Kicker.astro';
+import Button from '../atoms/Button.astro';
+
+export interface Props {
+  kicker?: string;
+  heading: string;
+  subheading?: string;
+  ctaPrimaryLabel?: string;
+  ctaPrimaryHref?: string;
+  ctaSecondaryLabel?: string;
+  ctaSecondaryHref?: string;
+}
+
+const {
+  kicker = 'History as living system',
+  heading,
+  subheading,
+  ctaPrimaryLabel,
+  ctaPrimaryHref,
+  ctaSecondaryLabel,
+  ctaSecondaryHref,
+} = Astro.props;
+---
+
+<section class="hero" data-theme="midnight" aria-labelledby="hero-heading">
+  <!-- Atmospheric background layer -->
+  <div class="hero__bg" aria-hidden="true">
+    <div class="hero__grain"></div>
+    <div class="hero__vignette"></div>
+    <!-- Archival map grid overlay -->
+    <div class="hero__grid-overlay"></div>
+  </div>
+
+  <!-- Temporal scale decorative element -->
+  <aside class="hero__timeline-mark" aria-hidden="true">
+    <div class="hero__timeline-rail"></div>
+    <div class="hero__timeline-labels">
+      <span>3000 BCE</span>
+      <span>1 CE</span>
+      <span>500</span>
+      <span>1000</span>
+      <span>1500</span>
+      <span>1900</span>
+      <span>NOW</span>
+    </div>
+  </aside>
+
+
+  <!-- Main content -->
+  <div class="hero__content container">
+    <div class="hero__text animate-fade-up">
+      <Kicker text={kicker} class="hero__kicker" />
+      <span class="hero__heading-wrapper">
+        <h1 class="hero__heading" id="hero-heading">
+          {heading}
+        </h1>
+        <span class="hero__logo-wrapper">
+          <img src="/throughlion-white.png" alt="Throughlion" class="hero__logo" />
+        </span>
+      </span>
+
+      {subheading && (
+        <p class="hero__subheading">{subheading}</p>
+      )}
+
+      {(ctaPrimaryLabel || ctaSecondaryLabel) && (
+        <div class="hero__actions">
+          {ctaPrimaryLabel && ctaPrimaryHref && (
+            <Button variant="primary" size="lg" href={ctaPrimaryHref}>
+              {ctaPrimaryLabel}
+            </Button>
+          )}
+          {ctaSecondaryLabel && ctaSecondaryHref && (
+            <Button variant="text" size="lg" href={ctaSecondaryHref}>
+              {ctaSecondaryLabel} →
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="hero__scroll-indicator animate-fade-in" aria-hidden="true">
+      <span class="hero__scroll-line"></span>
+      <span class="hero__scroll-label">Scroll</span>
+    </div>
+  </div>
+
+  <!-- Bottom statistics bar -->
+  <footer class="hero__stats" aria-label="Platform statistics">
+    <div class="container">
+      <ul class="hero__stats-list" role="list">
+        <li class="hero__stat">
+          <strong class="hero__stat-value">5,000+</strong>
+          <span class="hero__stat-label">Years of history</span>
+        </li>
+        <li class="hero__stat-sep" aria-hidden="true"></li>
+        <li class="hero__stat">
+          <strong class="hero__stat-value">Interconnected</strong>
+          <span class="hero__stat-label">Systems approach</span>
+        </li>
+        <li class="hero__stat-sep" aria-hidden="true"></li>
+        <li class="hero__stat">
+          <strong class="hero__stat-value">Ordinary lives</strong>
+          <span class="hero__stat-label">At the center</span>
+        </li>
+      </ul>
+    </div>
+  </footer>
+</section>
+
+<style>
+  /* ─── Hero Shell ──────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface-recessed);
+    overflow: hidden;
+  }
+
+  /* ─── Background Layers ───────────────────────────────────── */
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Film grain texture via SVG filter */
+  .hero__grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 200px 200px;
+  }
+
+  /* Radial vignette — darkens edges */
+  .hero__vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 100% 80% at 50% 40%,
+      transparent 30%,
+      rgba(8, 8, 8, 0.7) 100%
+    );
+  }
+
+  /* Subtle archival grid */
+  .hero__grid-overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(166, 124, 82, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(166, 124, 82, 0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+
+
+
+  /* ─── Timeline Decoration ─────────────────────────────────── */
+  .hero__timeline-mark {
+    position: absolute;
+    right: var(--primitive-space-8);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--primitive-space-2);
+    height: 40vh;
+    opacity: 0.35;
+  }
+
+  .hero__timeline-rail {
+    width: 1px;
+    flex: 1;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--accent-primary) 20%,
+      var(--accent-primary) 80%,
+      transparent
+    );
+  }
+
+  .hero__timeline-labels {
+    position: absolute;
+    right: calc(100% + var(--primitive-space-3));
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-family: var(--font-body);
+    font-size: var(--text-size-label);
+    letter-spacing: var(--tracking-wide);
+    color: var(--text-tertiary);
+    white-space: nowrap;
+  }
+
+  /* ─── Main Content ────────────────────────────────────────── */
+  .hero__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: var(--primitive-space-20);
+    padding-top: calc(var(--nav-height) + var(--primitive-space-16));
+  }
+
+  .hero__text {
+    max-width: 100rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-6);
+  }
+
+  /* ─── Typography ──────────────────────────────────────────── */
+  .hero__kicker {
+    color: var(--accent-primary);
+    opacity: 0.9;
+  }
+
+  .hero__heading-wrapper {
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  .hero__logo-wrapper {
+    opacity: 0.5;
+    margin-left: auto;
+  }
+
+  .hero__heading {
+    font-family: var(--font-display);
+    font-size: clamp(var(--text-size-h2), 6vw, var(--text-size-hero));
+    font-weight: 300;
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--text-primary);
+    max-width: 16ch;
+  }
+
+  .hero__subheading {
+    font-size: var(--text-size-lead);
+    color: var(--text-secondary);
+    line-height: var(--leading-body);
+    max-width: 52ch;
+    margin: 0;
+  }
+
+  .hero__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-space-6);
+    flex-wrap: wrap;
+    margin-top: var(--primitive-space-2);
+  }
+
+  /* ─── Scroll Indicator ────────────────────────────────────── */
+  .hero__scroll-indicator {
+    position: absolute;
+    bottom: var(--primitive-space-20);
+    right: var(--layout-gutter);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--primitive-space-3);
+    opacity: 0.4;
+    animation-delay: 1.8s;
+  }
+
+  .hero__scroll-line {
+    width: 1px;
+    height: 3rem;
+    background: linear-gradient(to bottom, transparent, var(--text-tertiary));
+    animation: scrollPulse 2.4s ease-in-out infinite;
+  }
+
+  .hero__scroll-label {
+    font-family: var(--font-body);
+    font-size: var(--text-size-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    writing-mode: vertical-rl;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.8); transform-origin: top; }
+    50%       { opacity: 0.8; transform: scaleY(1);   transform-origin: top; }
+  }
+
+  /* ─── Stats Footer Bar ────────────────────────────────────── */
+  .hero__stats {
+    border-top: 1px solid var(--border-subtle);
+    padding-block: var(--primitive-space-5);
+    background: rgba(8, 8, 8, 0.6);
+    backdrop-filter: blur(8px);
+  }
+
+  .hero__stats-list {
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-space-8);
+    flex-wrap: wrap;
+  }
+
+  .hero__stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-1);
+  }
+
+  .hero__stat-value {
+    font-family: var(--font-display);
+    font-size: var(--text-size-subhead);
+    font-weight: 400;
+    color: var(--text-primary);
+    letter-spacing: var(--tracking-heading);
+  }
+
+  .hero__stat-label {
+    font-size: var(--text-size-label);
+    color: var(--text-tertiary);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .hero__stat-sep {
+    width: 1px;
+    height: 2.5rem;
+    background-color: var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  /* ─── Mobile ──────────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .hero__timeline-mark,
+    .hero__scroll-indicator,
+    .hero__stat-sep {
+      display: none;
+    }
+
+    .hero__content {
+      padding-bottom: var(--primitive-space-16);
+    }
+
+    .hero__stats-list {
+      gap: var(--primitive-space-6);
+    }
+  }
+</style>

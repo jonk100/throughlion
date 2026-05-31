@@ -1,0 +1,112 @@
+/**
+ * @layer tokens.component
+ * Layer 3 of 5: Component-scoped design tokens.
+ *
+ * Each component namespace scopes its own token aliases.
+ * Components reference ONLY these tokens, never primitive or
+ * semantic tokens directly. This allows per-component theming
+ * without touching semantic defaults.
+ *
+ * Naming: --[component]-[property][-state]
+ */
+
+:root {
+  /* ─── Nav ─────────────────────────────────────────────────── */
+  --nav-bg:              transparent;
+  --nav-bg-scrolled:     var(--surface-recessed);
+  --nav-text:            var(--text-secondary);
+  --nav-text-hover:      var(--text-primary);
+  --nav-text-active:     var(--text-accent);
+  --nav-border:          var(--border-subtle);
+  --nav-height:          4.5rem;
+  --nav-logo-size:       var(--text-size-subhead);
+
+  /* ─── Logo ────────────────────────────────────────────────── */
+  --logo-text-color:     var(--text-primary);
+  --logo-mark-color:     var(--accent-primary);
+
+  /* ─── Hero ────────────────────────────────────────────────── */
+  --hero-bg:             var(--surface-recessed);
+  --hero-text:           var(--text-primary);
+  --hero-subtext:        var(--text-secondary);
+  --hero-kicker-color:   var(--accent-primary);
+  --hero-kicker-track:   var(--tracking-label);
+  --hero-overlay-start:  rgba(12, 12, 12, 0.2);
+  --hero-overlay-end:    rgba(12, 12, 12, 0.85);
+
+  /* ─── Article Card ────────────────────────────────────────── */
+  --card-bg:             var(--surface-raised);
+  --card-bg-hover:       var(--surface-overlay);
+  --card-border:         var(--border-subtle);
+  --card-border-hover:   var(--border-standard);
+  --card-title-color:    var(--text-primary);
+  --card-meta-color:     var(--text-tertiary);
+  --card-tag-color:      var(--accent-primary);
+  --card-excerpt-color:  var(--text-secondary);
+  --card-radius:         var(--primitive-radius-sm);
+
+  /* ─── Tag / Badge ─────────────────────────────────────────── */
+  --tag-text:            var(--text-accent);
+  --tag-bg:              transparent;
+  --tag-border:          var(--accent-dim);
+  --tag-track:           var(--tracking-tag);
+  --tag-size:            var(--text-size-label);
+
+  --badge-text:          var(--text-muted);
+  --badge-bg:            var(--surface-raised);
+  --badge-border:        var(--border-subtle);
+
+  /* ─── Timeline ────────────────────────────────────────────── */
+  --timeline-rail-color:    var(--border-subtle);
+  --timeline-dot-color:     var(--accent-primary);
+  --timeline-dot-bg:        var(--surface-base);
+  --timeline-era-color:     var(--text-accent);
+  --timeline-label-color:   var(--text-tertiary);
+  --timeline-title-color:   var(--text-primary);
+  --timeline-active-scale:  1;
+
+  /* ─── Section ─────────────────────────────────────────────── */
+  --section-bg:          var(--surface-base);
+  --section-border:      var(--border-subtle);
+  --section-label-color: var(--text-muted);
+  --section-label-track: var(--tracking-label);
+
+  /* ─── Divider ─────────────────────────────────────────────── */
+  --divider-color:       var(--border-subtle);
+  --divider-accent:      var(--border-accent);
+
+  /* ─── Quote / Pull Quote ──────────────────────────────────── */
+  --quote-border:        var(--accent-primary);
+  --quote-text:          var(--text-secondary);
+  --quote-attribution:   var(--text-tertiary);
+
+  /* ─── Button ──────────────────────────────────────────────── */
+  --btn-primary-bg:      transparent;
+  --btn-primary-border:  var(--accent-primary);
+  --btn-primary-text:    var(--accent-primary);
+  --btn-primary-bg-hover: var(--accent-primary);
+  --btn-primary-text-hover: var(--text-invert);
+
+  --btn-ghost-text:      var(--text-secondary);
+  --btn-ghost-text-hover: var(--text-primary);
+
+  /* ─── Kicker / Eyebrow ────────────────────────────────────── */
+  --kicker-color:        var(--accent-primary);
+  --kicker-size:         var(--text-size-label);
+  --kicker-track:        var(--tracking-label);
+
+  /* ─── MetaRow ─────────────────────────────────────────────── */
+  --meta-color:          var(--text-tertiary);
+  --meta-size:           var(--text-size-meta);
+  --meta-sep-color:      var(--border-subtle);
+
+  /* ─── Theme Explorer ──────────────────────────────────────── */
+  --theme-item-bg:       var(--surface-raised);
+  --theme-item-border:   var(--border-subtle);
+  --theme-item-hover-border: var(--border-accent);
+  --theme-item-text:     var(--text-secondary);
+  --theme-item-hover-text: var(--text-primary);
+
+  /* ─── Scroll Indicator ────────────────────────────────────── */
+  --scroll-indicator-color: var(--text-tertiary);
+}

@@ -1,0 +1,208 @@
+---
+/**
+ * @component SiteNav
+ * @layer organisms
+ *
+ * Primary site navigation. Transparent on load,
+ * transitions to filled background on scroll.
+ * Collapses to a menu toggle on mobile.
+ *
+ * Composes: LionMark (atom), NavLink (molecule).
+ *
+ * Navigation is secondary to content per the design spec.
+ * Restrained, typography-first. No boxes, no heavy UI.
+ */
+
+import LionMark from '../atoms/LionMark.astro';
+import NavLink from './NavLink.astro';
+
+/** @type Navigation link definition */
+interface NavItem {
+  href: string;
+  label: string;
+  exact?: boolean;
+}
+
+const navItems: NavItem[] = [
+  { href: '/explore',   label: 'Explore' },
+  { href: '/timelines', label: 'Timelines' },
+  { href: '/themes',    label: 'Themes' },
+  { href: '/about',     label: 'About' },
+];
+---
+
+<header class="site-nav" id="site-nav">
+  <nav class="site-nav__inner container" aria-label="Main navigation">
+    <!-- Logo -->
+    <a class="site-nav__logo" href="/" aria-label="Throughlion — home">
+      <LionMark variant="wordmark" size={24} />
+    </a>
+
+    <!-- Primary links -->
+    <ul class="site-nav__links" role="list">
+      {navItems.map(item => (
+        <li>
+          <NavLink href={item.href} label={item.label} exact={item.exact} />
+        </li>
+      ))}
+    </ul>
+
+    <!-- Mobile menu toggle -->
+    <button
+      class="site-nav__toggle"
+      id="nav-toggle"
+      aria-controls="nav-mobile-menu"
+      aria-expanded="false"
+      aria-label="Open navigation menu"
+    >
+      <span class="site-nav__toggle-bar"></span>
+      <span class="site-nav__toggle-bar"></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="site-nav__mobile" id="nav-mobile-menu" aria-hidden="true">
+    <ul class="site-nav__mobile-links" role="list">
+      {navItems.map(item => (
+        <li>
+          <NavLink href={item.href} label={item.label} class="site-nav__mobile-link" />
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<script>
+  /**
+   * Nav scroll behavior.
+   * Adds .is-scrolled class when page has scrolled past threshold.
+   */
+  const nav = document.getElementById('site-nav');
+  const THRESHOLD = 80;
+
+  function updateNavState() {
+    if (!nav) return;
+    const scrolled = window.scrollY > THRESHOLD;
+    nav.classList.toggle('is-scrolled', scrolled);
+  }
+
+  window.addEventListener('scroll', updateNavState, { passive: true });
+  updateNavState();
+
+  /**
+   * Mobile menu toggle.
+   */
+  const toggle = document.getElementById('nav-toggle');
+  const mobileMenu = document.getElementById('nav-mobile-menu');
+
+  toggle?.addEventListener('click', () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!isOpen));
+    mobileMenu?.setAttribute('aria-hidden', String(isOpen));
+    nav?.classList.toggle('is-menu-open', !isOpen);
+  });
+</script>
+
+<style>
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--primitive-z-nav);
+    background: var(--nav-bg);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color var(--motion-ui),
+      border-color var(--motion-ui);
+  }
+
+  .site-nav.is-scrolled {
+    background: var(--nav-bg-scrolled);
+    border-bottom-color: var(--nav-border);
+    backdrop-filter: blur(12px) saturate(0.9);
+    -webkit-backdrop-filter: blur(12px) saturate(0.9);
+  }
+
+  .site-nav__inner {
+    display: flex;
+    align-items: center;
+    height: var(--nav-height);
+    gap: var(--primitive-space-8);
+  }
+
+  /* Logo */
+  .site-nav__logo {
+    text-decoration: none;
+    flex-shrink: 0;
+    margin-right: auto;
+  }
+
+  /* Desktop links */
+  .site-nav__links {
+    display: flex;
+    align-items: center;
+    gap: var(--primitive-space-8);
+  }
+
+  /* Mobile toggle — hidden on desktop */
+  .site-nav__toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--primitive-space-2);
+    margin-left: auto;
+  }
+
+  .site-nav__toggle-bar {
+    display: block;
+    width: 20px;
+    height: 1px;
+    background-color: var(--text-secondary);
+    transition: transform var(--motion-ui), opacity var(--motion-ui);
+  }
+
+  /* Mobile menu */
+  .site-nav__mobile {
+    display: none;
+    padding: var(--primitive-space-4) var(--layout-gutter) var(--primitive-space-8);
+    background: var(--surface-recessed);
+    border-top: 1px solid var(--nav-border);
+  }
+
+  .site-nav__mobile[aria-hidden="false"] {
+    display: block;
+  }
+
+  .site-nav__mobile-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-6);
+  }
+
+  .site-nav__mobile-link {
+    font-size: var(--text-size-body) !important;
+    letter-spacing: var(--tracking-label);
+  }
+
+  /* Animated bars when open */
+  .is-menu-open .site-nav__toggle-bar:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+  .is-menu-open .site-nav__toggle-bar:nth-child(2) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  /* Mobile breakpoint */
+  @media (max-width: 768px) {
+    .site-nav__links {
+      display: none;
+    }
+    .site-nav__toggle {
+      display: flex;
+    }
+  }
+</style>

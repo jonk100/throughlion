@@ -1,0 +1,127 @@
+/**
+ * @layer tokens.variants
+ * Layer 4 of 5: Variant tokens.
+ *
+ * Variants express the modifier axis of the design system.
+ * They are applied via [data-variant] attributes on components
+ * and override component tokens at the element level.
+ *
+ * Variant categories:
+ * - size (compact, default, expanded)
+ * - mood (standard, featured, subtle, accent)
+ * - layout (stacked, inline, grid)
+ */
+
+/* ─── Card Variants ──────────────────────────────────────────── */
+
+[data-variant~="card-featured"] {
+  --card-bg:           var(--surface-overlay);
+  --card-border:       var(--border-accent);
+  --card-title-color:  var(--text-primary);
+}
+
+[data-variant~="card-subtle"] {
+  --card-bg:           transparent;
+  --card-border:       var(--border-subtle);
+  --card-title-color:  var(--text-secondary);
+}
+
+[data-variant~="card-invert"] {
+  --card-bg:           var(--surface-invert);
+  --card-border:       transparent;
+  --card-title-color:  var(--text-invert);
+  --card-excerpt-color: var(--primitive-charcoal-500);
+  --card-meta-color:   var(--primitive-stone-600);
+}
+
+/* ─── Tag Variants ───────────────────────────────────────────── */
+
+[data-variant~="tag-era"] {
+  --tag-text:   var(--text-tertiary);
+  --tag-border: var(--border-subtle);
+}
+
+[data-variant~="tag-theme"] {
+  --tag-text:   var(--text-secondary);
+  --tag-border: var(--border-muted);
+}
+
+[data-variant~="tag-accent"] {
+  --tag-text:   var(--accent-bright);
+  --tag-border: var(--accent-primary);
+}
+
+/* ─── Size Variants ──────────────────────────────────────────── */
+
+[data-size~="compact"] {
+  --text-size-body:  var(--primitive-type-14);
+  --text-size-lead:  var(--primitive-type-16);
+  --layout-gutter:   var(--primitive-space-4);
+}
+
+[data-size~="expanded"] {
+  --text-size-body:  var(--primitive-type-18);
+  --text-size-lead:  var(--primitive-type-20);
+  --layout-gutter:   var(--primitive-space-12);
+}
+
+/* ─── Section Mood Variants ──────────────────────────────────── */
+
+[data-mood~="dark"] {
+  --section-bg: var(--surface-recessed);
+}
+
+[data-mood~="mid"] {
+  --section-bg: var(--surface-raised);
+}
+
+[data-mood~="light"] {
+  --section-bg: var(--primitive-charcoal-700);
+}
+
+[data-mood~="featured"] {
+  --section-bg:          var(--primitive-charcoal-850);
+  --section-border:      var(--border-accent);
+  --section-label-color: var(--accent-primary);
+}
+
+/* ─── Text Variants ──────────────────────────────────────────── */
+
+[data-text~="accent"] {
+  color: var(--text-accent);
+}
+
+[data-text~="secondary"] {
+  color: var(--text-secondary);
+}
+
+[data-text~="muted"] {
+  color: var(--text-muted);
+}
+
+[data-text~="display"] {
+  font-family: var(--font-display);
+  font-size: var(--text-size-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* ─── Layout Variants ────────────────────────────────────────── */
+
+[data-layout~="prose"] {
+  max-width: var(--layout-text);
+  margin-inline: auto;
+}
+
+[data-layout~="centered"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+[data-layout~="split"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--layout-gutter);
+}

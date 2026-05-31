@@ -1,0 +1,843 @@
+--- File: tokens/primitives.css ---
+/**
+ * @layer tokens.primitives
+ * Layer 1 of 5: Raw design primitives.
+ *
+ * These are the atomic values of the design system.
+ * They carry NO semantic meaning — they are referenced only
+ * by Layer 2 (semantic tokens), never used directly in components.
+ *
+ * Naming: --primitive-[category]-[scale]
+ */
+
+:root {
+  /* ─── Charcoal Scale ─────────────────────────────────────── */
+  --primitive-charcoal-950: #0c0c0c;
+  --primitive-charcoal-900: #111111;
+  --primitive-charcoal-850: #151515;
+  --primitive-charcoal-800: #1a1a1a;
+  --primitive-charcoal-750: #1e1e1e;
+  --primitive-charcoal-700: #242424;
+  --primitive-charcoal-600: #2e2e2e;
+  --primitive-charcoal-500: #3a3a3a;
+  --primitive-charcoal-400: #484848;
+
+  /* ─── Stone Scale ────────────────────────────────────────── */
+  --primitive-stone-600: #6e6a64;
+  --primitive-stone-500: #7e7a73;
+  --primitive-stone-400: #908a83;
+  --primitive-stone-300: #a8a39b;
+  --primitive-stone-200: #c4bfb7;
+  --primitive-stone-100: #ddd9d2;
+
+  /* ─── Ivory Scale ────────────────────────────────────────── */
+  --primitive-ivory-900: #efe9de;
+  --primitive-ivory-800: #f4f0e8;
+  --primitive-ivory-700: #f7f4ee;
+  --primitive-ivory-600: #faf8f4;
+
+  /* ─── Bronze Scale ───────────────────────────────────────── */
+  --primitive-bronze-700: #7a5535;
+  --primitive-bronze-600: #8c6a43;
+  --primitive-bronze-500: #a67c52;
+  --primitive-bronze-400: #b98d64;
+  --primitive-bronze-300: #cda47c;
+  --primitive-bronze-200: #d9bc9e;
+  --primitive-bronze-100: #e8d8c4;
+
+  /* ─── Type Scale (rem) ───────────────────────────────────── */
+  --primitive-type-10: 0.625rem;  /*  10px */
+  --primitive-type-11: 0.6875rem; /*  11px */
+  --primitive-type-12: 0.75rem;   /*  12px */
+  --primitive-type-13: 0.8125rem; /*  13px */
+  --primitive-type-14: 0.875rem;  /*  14px */
+  --primitive-type-16: 1rem;      /*  16px */
+  --primitive-type-18: 1.125rem;  /*  18px */
+  --primitive-type-20: 1.25rem;   /*  20px */
+  --primitive-type-22: 1.375rem;  /*  22px */
+  --primitive-type-24: 1.5rem;    /*  24px */
+  --primitive-type-28: 1.75rem;   /*  28px */
+  --primitive-type-32: 2rem;      /*  32px */
+  --primitive-type-40: 2.5rem;    /*  40px */
+  --primitive-type-48: 3rem;      /*  48px */
+  --primitive-type-56: 3.5rem;    /*  56px */
+  --primitive-type-64: 4rem;      /*  64px */
+  --primitive-type-80: 5rem;      /*  80px */
+  --primitive-type-96: 6rem;      /*  96px */
+
+  /* ─── Line Heights ───────────────────────────────────────── */
+  --primitive-leading-tight: 1.15;
+  --primitive-leading-snug:  1.3;
+  --primitive-leading-base:  1.55;
+  --primitive-leading-loose: 1.75;
+  --primitive-leading-wide:  1.9;
+
+  /* ─── Letter Spacing ─────────────────────────────────────── */
+  --primitive-tracking-tight:  -0.02em;
+  --primitive-tracking-snug:   -0.01em;
+  --primitive-tracking-base:    0em;
+  --primitive-tracking-wide:    0.04em;
+  --primitive-tracking-wider:   0.08em;
+  --primitive-tracking-widest:  0.18em;
+
+  /* ─── Spacing Scale (rem) ────────────────────────────────── */
+  --primitive-space-1:  0.25rem;
+  --primitive-space-2:  0.5rem;
+  --primitive-space-3:  0.75rem;
+  --primitive-space-4:  1rem;
+  --primitive-space-5:  1.25rem;
+  --primitive-space-6:  1.5rem;
+  --primitive-space-8:  2rem;
+  --primitive-space-10: 2.5rem;
+  --primitive-space-12: 3rem;
+  --primitive-space-16: 4rem;
+  --primitive-space-20: 5rem;
+  --primitive-space-24: 6rem;
+  --primitive-space-32: 8rem;
+  --primitive-space-40: 10rem;
+  --primitive-space-48: 12rem;
+
+  /* ─── Border Radius ──────────────────────────────────────── */
+  --primitive-radius-none: 0;
+  --primitive-radius-sm:   2px;
+  --primitive-radius-md:   4px;
+  --primitive-radius-lg:   8px;
+  --primitive-radius-full: 9999px;
+
+  /* ─── Duration ───────────────────────────────────────────── */
+  --primitive-duration-instant:    0ms;
+  --primitive-duration-fast:       120ms;
+  --primitive-duration-base:       240ms;
+  --primitive-duration-slow:       480ms;
+  --primitive-duration-deliberate: 720ms;
+  --primitive-duration-cinematic:  1100ms;
+  --primitive-duration-epic:       1800ms;
+
+  /* ─── Easing ─────────────────────────────────────────────── */
+  --primitive-ease-linear:    linear;
+  --primitive-ease-in:        cubic-bezier(0.4, 0, 1, 1);
+  --primitive-ease-out:       cubic-bezier(0, 0, 0.2, 1);
+  --primitive-ease-inout:     cubic-bezier(0.4, 0, 0.2, 1);
+  --primitive-ease-cinematic: cubic-bezier(0.25, 0.1, 0.05, 1);
+  --primitive-ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ─── Z-Index ─────────────────────────────────────────────── */
+  --primitive-z-base:    0;
+  --primitive-z-raised:  10;
+  --primitive-z-overlay: 100;
+  --primitive-z-modal:   200;
+  --primitive-z-nav:     300;
+  --primitive-z-toast:   400;
+}
+
+--- File: tokens/semantic.css ---
+/**
+ * @layer tokens.semantic
+ * Layer 2 of 5: Semantic design tokens.
+ *
+ * Maps raw primitives to PURPOSE. These tokens carry contextual
+ * meaning (e.g. "what is a surface?" vs "what is #1a1a1a?").
+ *
+ * Naming: --[category]-[role][-modifier]
+ *
+ * Rules:
+ * - Never reference primitive values directly here
+ * - Never use these in components — use Layer 3 (component tokens)
+ * - Theme overrides happen at this layer
+ */
+
+:root {
+  /* ─── Surface Tokens ─────────────────────────────────────── */
+  --surface-base:       var(--primitive-charcoal-900);
+  --surface-raised:     var(--primitive-charcoal-800);
+  --surface-overlay:    var(--primitive-charcoal-750);
+  --surface-recessed:   var(--primitive-charcoal-950);
+  --surface-invert:     var(--primitive-ivory-800);
+  --surface-invert-dim: var(--primitive-ivory-900);
+
+  /* ─── Text Tokens ────────────────────────────────────────── */
+  --text-primary:    var(--primitive-ivory-800);
+  --text-secondary:  var(--primitive-stone-300);
+  --text-tertiary:   var(--primitive-stone-500);
+  --text-muted:      var(--primitive-stone-600);
+  --text-accent:     var(--primitive-bronze-400);
+  --text-invert:     var(--primitive-charcoal-900);
+
+  /* ─── Border Tokens ──────────────────────────────────────── */
+  --border-subtle:   var(--primitive-charcoal-600);
+  --border-muted:    var(--primitive-charcoal-500);
+  --border-standard: var(--primitive-stone-600);
+  --border-accent:   var(--primitive-bronze-600);
+  --border-strong:   var(--primitive-stone-400);
+
+  /* ─── Accent Tokens ──────────────────────────────────────── */
+  --accent-primary:   var(--primitive-bronze-500);
+  --accent-dim:       var(--primitive-bronze-700);
+  --accent-bright:    var(--primitive-bronze-300);
+  --accent-muted:     var(--primitive-bronze-100);
+
+  /* ─── Focus / Interactive State ──────────────────────────── */
+  --focus-ring:        var(--primitive-bronze-400);
+  --hover-overlay:     rgba(255, 255, 255, 0.04);
+  --active-overlay:    rgba(255, 255, 255, 0.08);
+
+  /* ─── Typography: Role ───────────────────────────────────── */
+  --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+  --font-body:    "IBM Plex Sans", "Source Sans 3", system-ui, sans-serif;
+  --font-mono:    "IBM Plex Mono", "Fira Code", monospace;
+
+  /* ─── Typography: Scale ──────────────────────────────────── */
+  --text-size-label:    var(--primitive-type-11);
+  --text-size-caption:  var(--primitive-type-12);
+  --text-size-meta:     var(--primitive-type-13);
+  --text-size-small:    var(--primitive-type-14);
+  --text-size-body:     var(--primitive-type-16);
+  --text-size-lead:     var(--primitive-type-18);
+  --text-size-subhead:  var(--primitive-type-20);
+  --text-size-h4:       var(--primitive-type-22);
+  --text-size-h3:       var(--primitive-type-28);
+  --text-size-h2:       var(--primitive-type-40);
+  --text-size-h1:       var(--primitive-type-56);
+  --text-size-display:  var(--primitive-type-80);
+  --text-size-hero:     var(--primitive-type-96);
+
+  /* ─── Typography: Rhythm ─────────────────────────────────── */
+  --leading-display: var(--primitive-leading-tight);
+  --leading-heading: var(--primitive-leading-snug);
+  --leading-body:    var(--primitive-leading-base);
+  --leading-prose:   var(--primitive-leading-loose);
+
+  --tracking-display: var(--primitive-tracking-tight);
+  --tracking-heading: var(--primitive-tracking-snug);
+  --tracking-body:    var(--primitive-tracking-base);
+  --tracking-label:   var(--primitive-tracking-widest);
+  --tracking-tag:     var(--primitive-tracking-wider);
+
+  /* ─── Layout ─────────────────────────────────────────────── */
+  --layout-max:      1440px;
+  --layout-text:     720px;
+  --layout-narrow:   560px;
+  --layout-gutter:   var(--primitive-space-8);
+  --layout-section:  var(--primitive-space-24);
+
+  /* ─── Motion: Semantic ───────────────────────────────────── */
+  --motion-appear:    var(--primitive-duration-deliberate) var(--primitive-ease-editorial);
+  --motion-fade:      var(--primitive-duration-slow) var(--primitive-ease-out);
+  --motion-reveal:    var(--primitive-duration-cinematic) var(--primitive-ease-cinematic);
+  --motion-ui:        var(--primitive-duration-base) var(--primitive-ease-inout);
+  --motion-hover:     var(--primitive-duration-fast) var(--primitive-ease-out);
+
+  /* ─── Elevation ──────────────────────────────────────────── */
+  --shadow-subtle:  0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-raised:  0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-overlay: 0 12px 48px rgba(0, 0, 0, 0.6);
+}
+
+/* ─── Light surface override (for article/ivory backgrounds) ─ */
+[data-surface="light"] {
+  --surface-base:     var(--primitive-ivory-800);
+  --surface-raised:   var(--primitive-ivory-700);
+  --surface-overlay:  var(--primitive-ivory-600);
+  --surface-recessed: var(--primitive-ivory-900);
+  --text-primary:     var(--primitive-charcoal-900);
+  --text-secondary:   var(--primitive-charcoal-600);
+  --text-tertiary:    var(--primitive-stone-600);
+  --border-subtle:    var(--primitive-stone-200);
+  --border-muted:     var(--primitive-stone-300);
+  --border-standard:  var(--primitive-stone-400);
+}
+
+--- File: tokens/comp-level.css ---
+/**
+ * @layer tokens.component
+ * Layer 3 of 5: Component-scoped design tokens.
+ *
+ * Each component namespace scopes its own token aliases.
+ * Components reference ONLY these tokens, never primitive or
+ * semantic tokens directly. This allows per-component theming
+ * without touching semantic defaults.
+ *
+ * Naming: --[component]-[property][-state]
+ */
+
+:root {
+  /* ─── Nav ─────────────────────────────────────────────────── */
+  --nav-bg:              transparent;
+  --nav-bg-scrolled:     var(--surface-recessed);
+  --nav-text:            var(--text-secondary);
+  --nav-text-hover:      var(--text-primary);
+  --nav-text-active:     var(--text-accent);
+  --nav-border:          var(--border-subtle);
+  --nav-height:          4.5rem;
+  --nav-logo-size:       var(--text-size-subhead);
+
+  /* ─── Logo ────────────────────────────────────────────────── */
+  --logo-text-color:     var(--text-primary);
+  --logo-mark-color:     var(--accent-primary);
+
+  /* ─── Hero ────────────────────────────────────────────────── */
+  --hero-bg:             var(--surface-recessed);
+  --hero-text:           var(--text-primary);
+  --hero-subtext:        var(--text-secondary);
+  --hero-kicker-color:   var(--accent-primary);
+  --hero-kicker-track:   var(--tracking-label);
+  --hero-overlay-start:  rgba(12, 12, 12, 0.2);
+  --hero-overlay-end:    rgba(12, 12, 12, 0.85);
+
+  /* ─── Article Card ────────────────────────────────────────── */
+  --card-bg:             var(--surface-raised);
+  --card-bg-hover:       var(--surface-overlay);
+  --card-border:         var(--border-subtle);
+  --card-border-hover:   var(--border-standard);
+  --card-title-color:    var(--text-primary);
+  --card-meta-color:     var(--text-tertiary);
+  --card-tag-color:      var(--accent-primary);
+  --card-excerpt-color:  var(--text-secondary);
+  --card-radius:         var(--primitive-radius-sm);
+
+  /* ─── Tag / Badge ─────────────────────────────────────────── */
+  --tag-text:            var(--text-accent);
+  --tag-bg:              transparent;
+  --tag-border:          var(--accent-dim);
+  --tag-track:           var(--tracking-tag);
+  --tag-size:            var(--text-size-label);
+
+  --badge-text:          var(--text-muted);
+  --badge-bg:            var(--surface-raised);
+  --badge-border:        var(--border-subtle);
+
+  /* ─── Timeline ────────────────────────────────────────────── */
+  --timeline-rail-color:    var(--border-subtle);
+  --timeline-dot-color:     var(--accent-primary);
+  --timeline-dot-bg:        var(--surface-base);
+  --timeline-era-color:     var(--text-accent);
+  --timeline-label-color:   var(--text-tertiary);
+  --timeline-title-color:   var(--text-primary);
+  --timeline-active-scale:  1;
+
+  /* ─── Section ─────────────────────────────────────────────── */
+  --section-bg:          var(--surface-base);
+  --section-border:      var(--border-subtle);
+  --section-label-color: var(--text-muted);
+  --section-label-track: var(--tracking-label);
+
+  /* ─── Divider ─────────────────────────────────────────────── */
+  --divider-color:       var(--border-subtle);
+  --divider-accent:      var(--border-accent);
+
+  /* ─── Quote / Pull Quote ──────────────────────────────────── */
+  --quote-border:        var(--accent-primary);
+  --quote-text:          var(--text-secondary);
+  --quote-attribution:   var(--text-tertiary);
+
+  /* ─── Button ──────────────────────────────────────────────── */
+  --btn-primary-bg:      transparent;
+  --btn-primary-border:  var(--accent-primary);
+  --btn-primary-text:    var(--accent-primary);
+  --btn-primary-bg-hover: var(--accent-primary);
+  --btn-primary-text-hover: var(--text-invert);
+
+  --btn-ghost-text:      var(--text-secondary);
+  --btn-ghost-text-hover: var(--text-primary);
+
+  /* ─── Kicker / Eyebrow ────────────────────────────────────── */
+  --kicker-color:        var(--accent-primary);
+  --kicker-size:         var(--text-size-label);
+  --kicker-track:        var(--tracking-label);
+
+  /* ─── MetaRow ─────────────────────────────────────────────── */
+  --meta-color:          var(--text-tertiary);
+  --meta-size:           var(--text-size-meta);
+  --meta-sep-color:      var(--border-subtle);
+
+  /* ─── Theme Explorer ──────────────────────────────────────── */
+  --theme-item-bg:       var(--surface-raised);
+  --theme-item-border:   var(--border-subtle);
+  --theme-item-hover-border: var(--border-accent);
+  --theme-item-text:     var(--text-secondary);
+  --theme-item-hover-text: var(--text-primary);
+
+  /* ─── Scroll Indicator ────────────────────────────────────── */
+  --scroll-indicator-color: var(--text-tertiary);
+}
+
+--- File: tokens/variant-level.css ---
+/**
+ * @layer tokens.variants
+ * Layer 4 of 5: Variant tokens.
+ *
+ * Variants express the modifier axis of the design system.
+ * They are applied via [data-variant] attributes on components
+ * and override component tokens at the element level.
+ *
+ * Variant categories:
+ * - size (compact, default, expanded)
+ * - mood (standard, featured, subtle, accent)
+ * - layout (stacked, inline, grid)
+ */
+
+/* ─── Card Variants ──────────────────────────────────────────── */
+
+[data-variant~="card-featured"] {
+  --card-bg:           var(--surface-overlay);
+  --card-border:       var(--border-accent);
+  --card-title-color:  var(--text-primary);
+}
+
+[data-variant~="card-subtle"] {
+  --card-bg:           transparent;
+  --card-border:       var(--border-subtle);
+  --card-title-color:  var(--text-secondary);
+}
+
+[data-variant~="card-invert"] {
+  --card-bg:           var(--surface-invert);
+  --card-border:       transparent;
+  --card-title-color:  var(--text-invert);
+  --card-excerpt-color: var(--primitive-charcoal-500);
+  --card-meta-color:   var(--primitive-stone-600);
+}
+
+/* ─── Tag Variants ───────────────────────────────────────────── */
+
+[data-variant~="tag-era"] {
+  --tag-text:   var(--text-tertiary);
+  --tag-border: var(--border-subtle);
+}
+
+[data-variant~="tag-theme"] {
+  --tag-text:   var(--text-secondary);
+  --tag-border: var(--border-muted);
+}
+
+[data-variant~="tag-accent"] {
+  --tag-text:   var(--accent-bright);
+  --tag-border: var(--accent-primary);
+}
+
+/* ─── Size Variants ──────────────────────────────────────────── */
+
+[data-size~="compact"] {
+  --text-size-body:  var(--primitive-type-14);
+  --text-size-lead:  var(--primitive-type-16);
+  --layout-gutter:   var(--primitive-space-4);
+}
+
+[data-size~="expanded"] {
+  --text-size-body:  var(--primitive-type-18);
+  --text-size-lead:  var(--primitive-type-20);
+  --layout-gutter:   var(--primitive-space-12);
+}
+
+/* ─── Section Mood Variants ──────────────────────────────────── */
+
+[data-mood~="dark"] {
+  --section-bg: var(--surface-recessed);
+}
+
+[data-mood~="mid"] {
+  --section-bg: var(--surface-raised);
+}
+
+[data-mood~="light"] {
+  --section-bg: var(--primitive-charcoal-700);
+}
+
+[data-mood~="featured"] {
+  --section-bg:          var(--primitive-charcoal-850);
+  --section-border:      var(--border-accent);
+  --section-label-color: var(--accent-primary);
+}
+
+/* ─── Text Variants ──────────────────────────────────────────── */
+
+[data-text~="accent"] {
+  color: var(--text-accent);
+}
+
+[data-text~="secondary"] {
+  color: var(--text-secondary);
+}
+
+[data-text~="muted"] {
+  color: var(--text-muted);
+}
+
+[data-text~="display"] {
+  font-family: var(--font-display);
+  font-size: var(--text-size-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* ─── Layout Variants ────────────────────────────────────────── */
+
+[data-layout~="prose"] {
+  max-width: var(--layout-text);
+  margin-inline: auto;
+}
+
+[data-layout~="centered"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+[data-layout~="split"] {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--layout-gutter);
+}
+
+--- File: tokens/theme-level.css ---
+/**
+ * @layer tokens.themes
+ * Layer 5 of 5: Theme tokens.
+ *
+ * Theme layers are activated by a [data-theme] attribute on the
+ * root element or a scoped ancestor. They re-map semantic tokens
+ * without touching primitive or component token structure.
+ *
+ * Available themes:
+ * - default (dark archival — applied by default)
+ * - reading (warm ivory for long-form article reading)
+ * - midnight (deepest charcoal for immersive hero moments)
+ */
+
+/* ─── Default Theme (dark archival) ─────────────────────────── */
+/* Applied via :root — see semantic.css */
+
+/* ─── Reading Theme (warm ivory, long-form article context) ─── */
+[data-theme="reading"] {
+  --surface-base:       var(--primitive-ivory-800);
+  --surface-raised:     var(--primitive-ivory-700);
+  --surface-overlay:    var(--primitive-ivory-600);
+  --surface-recessed:   var(--primitive-ivory-900);
+
+  --text-primary:    var(--primitive-charcoal-900);
+  --text-secondary:  var(--primitive-charcoal-600);
+  --text-tertiary:   var(--primitive-stone-500);
+  --text-muted:      var(--primitive-stone-400);
+  --text-accent:     var(--primitive-bronze-600);
+
+  --border-subtle:   var(--primitive-stone-100);
+  --border-muted:    var(--primitive-stone-200);
+  --border-standard: var(--primitive-stone-300);
+  --border-accent:   var(--primitive-bronze-500);
+
+  --accent-primary:  var(--primitive-bronze-600);
+  --accent-dim:      var(--primitive-bronze-200);
+  --accent-bright:   var(--primitive-bronze-700);
+
+  --hover-overlay:   rgba(0, 0, 0, 0.04);
+  --active-overlay:  rgba(0, 0, 0, 0.08);
+
+  --shadow-subtle:   0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-raised:   0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-overlay:  0 12px 48px rgba(0, 0, 0, 0.18);
+}
+
+/* ─── Midnight Theme (ultra-dark for hero/cinematic moments) ─── */
+[data-theme="midnight"] {
+  --surface-base:       var(--primitive-charcoal-950);
+  --surface-raised:     var(--primitive-charcoal-900);
+  --surface-overlay:    var(--primitive-charcoal-850);
+  --surface-recessed:   #080808;
+
+  --text-primary:    var(--primitive-ivory-700);
+  --text-secondary:  var(--primitive-stone-300);
+  --text-tertiary:   var(--primitive-stone-500);
+
+  --border-subtle:   rgba(255, 255, 255, 0.05);
+  --border-muted:    rgba(255, 255, 255, 0.08);
+  --border-standard: rgba(255, 255, 255, 0.12);
+
+  --accent-primary:  var(--primitive-bronze-500);
+  --accent-dim:      var(--primitive-bronze-700);
+}
+
+/* ─── Reduced Motion Overrides ───────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-appear:    0ms linear;
+    --motion-fade:      0ms linear;
+    --motion-reveal:    0ms linear;
+    --motion-ui:        0ms linear;
+    --motion-hover:     0ms linear;
+    --primitive-duration-cinematic: 0ms;
+    --primitive-duration-deliberate: 0ms;
+    --primitive-duration-epic: 0ms;
+  }
+}
+
+--- File: global.css ---
+/**
+ * @file global.css
+ * Global reset, base typography, and utility classes.
+ *
+ * Import order MATTERS — always import tokens first:
+ * 1. primitives → 2. semantic → 3. component → 4. variants → 5. themes
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&family=IBM+Plex+Mono:wght@400&display=swap");
+
+/* ─── Token Cascade ──────────────────────────────────────────── */
+@import "./tokens/primitives.css";
+@import "./tokens/semantic.css";
+@import "./tokens/comp-level.css";
+@import "./tokens/variant-level.css";
+@import "./tokens/theme-level.css";
+
+/* ─── Reset ──────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--surface-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-size-body);
+  line-height: var(--leading-body);
+  font-weight: 400;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+img, video, svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-heading);
+  color: var(--text-primary);
+}
+
+/* ─── Selection ──────────────────────────────────────────────── */
+::selection {
+  background-color: var(--accent-dim);
+  color: var(--text-primary);
+}
+
+/* ─── Focus Visible ──────────────────────────────────────────── */
+:focus-visible {
+  outline: 1.5px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface-recessed);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-muted);
+  border-radius: var(--primitive-radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-standard);
+}
+
+/* ─── Layout Utilities ───────────────────────────────────────── */
+
+/** @util container — max-width centered wrapper */
+.container {
+  width: 100%;
+  max-width: var(--layout-max);
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+/** @util container-text — narrow prose container */
+.container-text {
+  width: 100%;
+  max-width: var(--layout-text);
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+/** @util section — vertical rhythm section wrapper */
+.section {
+  padding-block: var(--layout-section);
+  background-color: var(--section-bg, var(--surface-base));
+}
+
+/** @util section-border-top — subtle top border on sections */
+.section-border-top {
+  border-top: 1px solid var(--section-border, var(--border-subtle));
+}
+
+/** @util sr-only — screen reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/** @util visually-hidden — same as sr-only, alias */
+.visually-hidden {
+  composes: sr-only;
+}
+
+/* ─── Display Utilities ──────────────────────────────────────── */
+.flex        { display: flex; }
+.flex-col    { display: flex; flex-direction: column; }
+.grid        { display: grid; }
+.hidden      { display: none; }
+.inline      { display: inline; }
+.block       { display: block; }
+.relative    { position: relative; }
+.absolute    { position: absolute; }
+.sticky      { position: sticky; }
+.overflow-hidden { overflow: hidden; }
+
+/* ─── Gap Utilities ──────────────────────────────────────────── */
+.gap-1  { gap: var(--primitive-space-1); }
+.gap-2  { gap: var(--primitive-space-2); }
+.gap-3  { gap: var(--primitive-space-3); }
+.gap-4  { gap: var(--primitive-space-4); }
+.gap-6  { gap: var(--primitive-space-6); }
+.gap-8  { gap: var(--primitive-space-8); }
+.gap-12 { gap: var(--primitive-space-12); }
+
+/* ─── Animation Keyframes ────────────────────────────────────── */
+
+/** @keyframe fadeUp — content appears from below */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/** @keyframe fadeIn — pure opacity reveal */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/** @keyframe scaleReveal — scale in from 97% */
+@keyframes scaleReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/** @keyframe lineGrow — horizontal rule grows from left */
+@keyframes lineGrow {
+  from { transform: scaleX(0); transform-origin: left; }
+  to   { transform: scaleX(1); transform-origin: left; }
+}
+
+/** @keyframe shimmer — bronze shimmer sweep */
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* ─── Animation Utilities ────────────────────────────────────── */
+
+.animate-fade-up {
+  animation: fadeUp var(--motion-appear) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--motion-fade) both;
+}
+
+.animate-scale-reveal {
+  animation: scaleReveal var(--motion-reveal) both;
+}
+
+/* Stagger delays for list children */
+.stagger > * { --stagger-base: 80ms; }
+.stagger > *:nth-child(1)  { animation-delay: calc(var(--stagger-base) * 0); }
+.stagger > *:nth-child(2)  { animation-delay: calc(var(--stagger-base) * 1); }
+.stagger > *:nth-child(3)  { animation-delay: calc(var(--stagger-base) * 2); }
+.stagger > *:nth-child(4)  { animation-delay: calc(var(--stagger-base) * 3); }
+.stagger > *:nth-child(5)  { animation-delay: calc(var(--stagger-base) * 4); }
+.stagger > *:nth-child(6)  { animation-delay: calc(var(--stagger-base) * 5); }
+.stagger > *:nth-child(7)  { animation-delay: calc(var(--stagger-base) * 6); }
+.stagger > *:nth-child(8)  { animation-delay: calc(var(--stagger-base) * 7); }
+
+/* ─── Prose Styles ───────────────────────────────────────────── */
+.prose {
+  max-width: var(--layout-text);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: var(--leading-prose);
+}
+
+.prose p {
+  margin-bottom: var(--primitive-space-6);
+  color: var(--text-secondary);
+}
+
+.prose h2 {
+  font-size: var(--text-size-h3);
+  margin-top: var(--primitive-space-12);
+  margin-bottom: var(--primitive-space-4);
+}
+
+.prose h3 {
+  font-size: var(--text-size-h4);
+  margin-top: var(--primitive-space-8);
+  margin-bottom: var(--primitive-space-3);
+}
+
+.prose blockquote {
+  border-left: 2px solid var(--quote-border);
+  padding-left: var(--primitive-space-6);
+  margin-block: var(--primitive-space-8);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: var(--text-size-lead);
+  font-style: italic;
+  line-height: var(--leading-prose);
+}
+

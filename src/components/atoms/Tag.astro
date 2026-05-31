@@ -1,0 +1,68 @@
+---
+/**
+ * @component Tag
+ * @layer atoms
+ *
+ * A small labeled categorization pill.
+ * Used for themes, eras, and content types.
+ *
+ * @prop {string} label - Tag display text
+ * @prop {'default' | 'era' | 'theme' | 'accent'} [variant='default']
+ * @prop {'sm' | 'md'} [size='md']
+ * @prop {string} [href] - If provided, renders as an anchor
+ */
+
+export interface Props {
+  label: string;
+  variant?: 'default' | 'era' | 'theme' | 'accent';
+  size?: 'sm' | 'md';
+  href?: string;
+  class?: string;
+}
+
+const {
+  label,
+  variant = 'default',
+  size = 'md',
+  href,
+  class: className,
+} = Astro.props;
+
+const Element = href ? 'a' : 'span';
+---
+
+<Element
+  class={`tag tag--${size} ${className ?? ''}`}
+  data-variant={`tag-${variant}`}
+  href={href}
+>
+  {label}
+</Element>
+
+<style>
+  .tag {
+    display: inline-block;
+    font-family: var(--font-body);
+    font-size: var(--tag-size);
+    letter-spacing: var(--tag-track);
+    text-transform: uppercase;
+    color: var(--tag-text);
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    border-radius: var(--primitive-radius-sm);
+    padding: 0.2em 0.6em;
+    line-height: 1;
+    white-space: nowrap;
+    transition: color var(--motion-hover), border-color var(--motion-hover);
+  }
+
+  .tag--sm {
+    font-size: var(--text-size-label);
+    padding: 0.15em 0.5em;
+  }
+
+  a.tag:hover {
+    color: var(--text-primary);
+    border-color: var(--border-standard);
+  }
+</style>

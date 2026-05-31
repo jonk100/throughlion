@@ -1,0 +1,180 @@
+---
+/**
+ * @component TimelineItem
+ * @layer molecules
+ *
+ * A single entry on the chronological timeline rail.
+ * Composes: TimelineDot (atom).
+ *
+ * Can represent an event, era boundary, or era marker.
+ *
+ * @prop {string} year - Year or date string
+ * @prop {string} title - Event/era title
+ * @prop {string} [description] - Short context
+ * @prop {string} [era] - Era this belongs to
+ * @prop {'event' | 'era' | 'milestone'} [type='event']
+ * @prop {boolean} [active=false] - Currently selected item
+ * @prop {string} [href] - Optional link
+ */
+
+import TimelineDot from '../atoms/TimelineDot.astro';
+
+export interface Props {
+  year: string;
+  title: string;
+  description?: string;
+  era?: string;
+  type?: 'event' | 'era' | 'milestone';
+  active?: boolean;
+  href?: string;
+  class?: string;
+}
+
+const {
+  year,
+  title,
+  description,
+  era,
+  type = 'event',
+  active = false,
+  href,
+  class: className,
+} = Astro.props;
+---
+
+<div class={`timeline-item timeline-item--${type} ${active ? 'timeline-item--active' : ''} ${className ?? ''}`}>
+  <!-- Year label in left column -->
+  <div class="timeline-item__year" aria-label={`Year: ${year}`}>
+    <span class="timeline-item__year-text">{year}</span>
+  </div>
+
+  <!-- Rail with dot -->
+  <div class="timeline-item__rail" aria-hidden="true">
+    <TimelineDot
+      active={active}
+      size={type === 'era' ? 'lg' : type === 'milestone' ? 'md' : 'sm'}
+    />
+    <div class="timeline-item__connector"></div>
+  </div>
+
+  <!-- Content -->
+  <div class="timeline-item__content">
+    {era && (
+      <span class="timeline-item__era">{era}</span>
+    )}
+    {href ? (
+      <a class="timeline-item__title-link" href={href}>
+        <h4 class="timeline-item__title">{title}</h4>
+      </a>
+    ) : (
+      <h4 class="timeline-item__title">{title}</h4>
+    )}
+    {description && (
+      <p class="timeline-item__description">{description}</p>
+    )}
+  </div>
+</div>
+
+<style>
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 5rem 1.5rem 1fr;
+    gap: 0 var(--primitive-space-4);
+    min-height: 4rem;
+  }
+
+  /* Year column */
+  .timeline-item__year {
+    display: flex;
+    align-items: flex-start;
+    padding-top: 2px;
+    justify-content: flex-end;
+  }
+
+  .timeline-item__year-text {
+    font-family: var(--font-body);
+    font-size: var(--text-size-meta);
+    color: var(--timeline-label-color);
+    letter-spacing: var(--tracking-wide);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .timeline-item--active .timeline-item__year-text {
+    color: var(--timeline-era-color);
+  }
+
+  /* Rail column */
+  .timeline-item__rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 3px;
+  }
+
+  .timeline-item__connector {
+    flex: 1;
+    width: 1px;
+    background-color: var(--timeline-rail-color);
+    margin-top: var(--primitive-space-2);
+    min-height: var(--primitive-space-6);
+  }
+
+  /* Hide connector on last child */
+  .timeline-item:last-child .timeline-item__connector {
+    display: none;
+  }
+
+  /* Content column */
+  .timeline-item__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--primitive-space-1);
+    padding-bottom: var(--primitive-space-6);
+  }
+
+  .timeline-item__era {
+    font-family: var(--font-body);
+    font-size: var(--text-size-label);
+    color: var(--timeline-era-color);
+    letter-spacing: var(--tracking-tag);
+    text-transform: uppercase;
+  }
+
+  .timeline-item__title {
+    font-family: var(--font-display);
+    font-size: var(--text-size-subhead);
+    font-weight: 400;
+    letter-spacing: var(--tracking-heading);
+    color: var(--timeline-title-color);
+    line-height: var(--leading-heading);
+    margin: 0;
+    transition: color var(--motion-hover);
+  }
+
+  .timeline-item--era .timeline-item__title {
+    font-size: var(--text-size-h3);
+    color: var(--text-secondary);
+  }
+
+  .timeline-item--active .timeline-item__title {
+    color: var(--text-primary);
+  }
+
+  .timeline-item__title-link {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .timeline-item__title-link:hover .timeline-item__title {
+    color: var(--text-accent);
+  }
+
+  .timeline-item__description {
+    font-size: var(--text-size-small);
+    color: var(--text-tertiary);
+    line-height: var(--leading-body);
+    margin: 0;
+    margin-top: var(--primitive-space-1);
+  }
+</style>
